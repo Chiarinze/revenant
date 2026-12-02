@@ -13,7 +13,7 @@ Revenant is an open-source skeleton for building offline-first web apps. Data li
 ## Core promises
 1. Works offline: the app opens, reads and writes with no network.
 2. Never loses an edit: concurrent offline changes always merge, and every device ends up with the same data.
-3. Honest sync status: every record shows whether it is saved on this device, syncing, or synced.
+3. Honest sync status: every record shows whether it is saved only on this device or synced to the server, and the space shows whether it is offline, connecting, syncing or synced.
 4. Declared merge rules: developers declare how each field merges (counter, single value, collaborative text, add-only list), and the skeleton handles storage, sync and merging.
 
 ## Demo apps (separate folders, same skeleton)
@@ -26,6 +26,7 @@ Revenant is an open-source skeleton for building offline-first web apps. Data li
 - The server relays and backs up changes. It never decides what is true.
 - Fast and light on cheap Android phones and slow networks.
 - Privacy first: collect the minimum health data, no analytics, no third-party trackers.
+- Demo only: anyone with a space ID can join it, so space IDs are long random codes. Not for real patient data; accounts and encryption are future work.
 
 ## Context
-Built solo for the Kiroween 2026 hackathon (Skeleton Crew category). Deadline 4 Dec 2026. Prefer a small, finished, polished result over a broad unfinished one.
+Built solo for the Kiroween 2026 hackathon (Skeleton Crew category). Deadline 4 Dec 2026, 2:00 PM PT. Build the full scope: core, sync with per-record status, and both demo apps, finished and polished.
