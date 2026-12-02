@@ -95,15 +95,15 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
     - File: `packages/core/src/sync/connect.test.ts`
     - _Requirements: 1.3, 1.4, 4.1_
 
-- [ ] 7. Integrate sync into `openSpace`
-  - [ ] 7.1 Extend `openSpace` options and the `Space` interface
+- [x] 7. Integrate sync into `openSpace`
+  - [x] 7.1 Extend `openSpace` options and the `Space` interface
     - Add optional `sync?: { host: string }` to `openSpace`. Without it, no provider is created, `status` stays `'offline'` and behaviour is unchanged.
     - Add to `Space`: `readonly status`, `readonly pendingCount`, and `recordStatus(collection, id): 'local' | 'synced'`.
     - Allow an internal transport override (for tests only) without exposing it in the public API docs.
     - When `sync` is given, validate the id with isValidSpaceId and throw a clear error if invalid
     - _Requirements: 1.1, 1.2, 4.1, 4.2, 5.4_
 
-  - [ ] 7.2 Wire the tracker, store and provider
+  - [x] 7.2 Wire the tracker, store and provider
     - On open, load the pending list from `pending-store`, create the tracker, attach `trackLocalChanges`, and call `connect.ts` when a host is given.
     - On a confirmation, call `tracker.confirm(...)`, persist the list, mark the snapshot stale and notify subscribers.
     - Mark the snapshot stale and notify subscribers whenever status, pending count or any record status changes (same pattern as `persisted`).
@@ -112,11 +112,11 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
     - Never block `openSpace` on the network.
     - _Requirements: 1.3, 1.4, 2.4, 4.2, 4.3, 5.1, 5.2, 5.3, 5.5_
 
-  - [ ] 7.3 Export the sync API from `packages/core/src/index.ts`
+  - [x] 7.3 Export the sync API from `packages/core/src/index.ts`
     - Export the new types (`SyncStatus`, `RecordSyncStatus`, `SyncOptions`) and `generateSpaceId`. Do not export internal modules.
     - _Requirements: 4.1, 4.2, 5.4, 1.1_
 
-  - [ ] 7.4 Write unit tests for `openSpace` sync behaviour
+  - [x] 7.4 Write unit tests for `openSpace` sync behaviour
     - Without a sync host, status is `'offline'` and everything works as before. With a fake transport, check status transitions, `pendingCount`, `recordStatus`, a new snapshot reference and a subscriber call on each change, and that `close()` disconnects.
     - Extend `packages/core/src/space/open-space.test.ts` or add `open-space-sync.test.ts`.
     - _Requirements: 1.2, 1.4, 4.1, 4.2, 4.3, 5.4_

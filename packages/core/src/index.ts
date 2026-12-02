@@ -32,6 +32,9 @@ export type {
   Space,
   Snapshot,
   SubscribeCallback,
+  SyncOptions,
+  SyncStatus,
+  RecordSyncStatus,
 } from './space/open-space.js';
 
 // ---------------------------------------------------------------------------

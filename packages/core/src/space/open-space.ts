@@ -4,6 +4,32 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import type { Schema, CollectionMap } from '../schema/define-schema.js';
 import type { FieldMap, CollectionDescriptor, InferRecord } from '../schema/collection.js';
 import { CollectionHandle } from '../store/collection.js';
+import {
+  PendingTracker,
+  trackLocalChanges,
+  type RecordSyncStatus,
+} from '../sync/pending.js';
+import { createPendingStore } from '../sync/pending-store.js';
+import {
+  connectToSpace,
+  createConnection,
+  type Connection,
+  type SyncStatus,
+  type SyncTransport,
+} from '../sync/connect.js';
+import { isValidSpaceId } from '../sync/space-id.js';
+
+export type { SyncStatus } from '../sync/connect.js';
+export type { RecordSyncStatus } from '../sync/pending.js';
+
+/** Options for syncing a space with a server. */
+export interface SyncOptions {
+  /** Host of the sync server, for example `revenant.example.workers.dev`. */
+  host: string;
+}
+
+/** Origin used for updates applied through `space.applyUpdate` without an origin. */
+const REMOTE_ORIGIN = Symbol('revenant:remote');
 
 // ---------------------------------------------------------------------------
 // Space type
@@ -77,6 +103,29 @@ export interface Space<C extends CollectionMap> {
   readonly persisted: boolean;
 
   /**
+   * Connection status: `'offline'`, `'connecting'`, `'syncing'` or `'synced'`.
+   * Always `'offline'` when the space was opened without `sync`.
+   *
+   * Requirements: 4.1, 4.2
+   */
+  readonly status: SyncStatus;
+
+  /**
+   * Number of records with changes the server has not confirmed.
+   *
+   * Requirements: 5.4
+   */
+  readonly pendingCount: number;
+
+  /**
+   * `'local'` while the record has changes saved only on this device,
+   * otherwise `'synced'`.
+   *
+   * Requirements: 5.4
+   */
+  recordStatus(collection: string, id: string): RecordSyncStatus;
+
+  /**
    * Returns a Uint8Array containing the full Yjs state of the doc,
    * suitable for sending to another copy or persisting externally.
    *
@@ -128,13 +177,24 @@ export interface Space<C extends CollectionMap> {
 export async function openSpace<C extends CollectionMap>({
   id,
   schema,
+  sync,
+  _transport,
 }: {
   id: string;
   schema: Schema<C>;
+  /** Connects the space to a sync server. Without it the space stays offline. */
+  sync?: SyncOptions;
+  /** @internal Test-only transport override. */
+  _transport?: SyncTransport;
 }): Promise<Space<C>> {
   // --- Validate id ---
   if (id.length === 0) {
     throw new Error('openSpace: id must not be empty');
+  }
+  if (sync !== undefined && !isValidSpaceId(id)) {
+    throw new Error(
+      'openSpace: id is not a valid space id for sync (use 16 to 64 characters from A-Z, a-z, 0-9, "_" and "-"; generateSpaceId() makes one)',
+    );
   }
 
   // --- Check IndexedDB availability before even creating the provider ---
@@ -186,6 +246,13 @@ export async function openSpace<C extends CollectionMap>({
 
   // Wait until all locally-persisted updates have been applied to the doc.
   await provider.whenSynced;
+
+  // --- Pending list (local IndexedDB, never the network) ---
+  // Loaded and restored before the tracker is attached, so no local change
+  // made after openSpace returns is missed.
+  const pendingStore = createPendingStore(id);
+  const tracker = new PendingTracker();
+  tracker.restore(await pendingStore.load());
 
   // --- Best-effort durable storage request (non-blocking) ---
   // We deliberately do NOT await this. Firefox may show a prompt, and we
@@ -254,6 +321,48 @@ export async function openSpace<C extends CollectionMap>({
     notifySubscribers();
   });
 
+  // --- Pending tracking ---
+  // The doc 'update' listener above marks the snapshot stale and notifies
+  // after this runs, so record statuses are already current by then.
+  const stopTracking = trackLocalChanges(doc, tracker, (marks) => {
+    for (const mark of marks) {
+      pendingStore
+        .markLocal(mark.collection, mark.recordId, mark.clientId, mark.clock)
+        .catch((err: unknown) => {
+          console.warn('Revenant: could not save pending change', err);
+        });
+    }
+    connection?.notifyLocalChange();
+  });
+
+  // --- Sync connection (never awaited) ---
+  function handleConfirm(stateVector: Map<number, number>): void {
+    if (closed) return;
+    const before = tracker.count();
+    tracker.confirm(stateVector);
+    pendingStore.confirm(stateVector).catch((err: unknown) => {
+      console.warn('Revenant: could not save confirmation', err);
+    });
+    if (tracker.count() !== before) {
+      stale = true;
+      notifySubscribers();
+    }
+  }
+
+  let connection: Connection | null = null;
+  if (sync !== undefined) {
+    connection =
+      _transport !== undefined
+        ? createConnection({ onConfirm: handleConfirm, transport: _transport })
+        : connectToSpace(doc, id, sync.host, handleConfirm);
+    connection.onStatusChange(() => {
+      if (closed) return;
+      stale = true;
+      notifySubscribers();
+    });
+    connection.connect();
+  }
+
   // ---------------------------------------------------------------------------
   // Space implementation
   // ---------------------------------------------------------------------------
@@ -261,6 +370,18 @@ export async function openSpace<C extends CollectionMap>({
   const space: Space<C> = {
     get persisted(): boolean {
       return persistedFlag;
+    },
+
+    get status(): SyncStatus {
+      return connection?.status ?? 'offline';
+    },
+
+    get pendingCount(): number {
+      return tracker.count();
+    },
+
+    recordStatus(collectionName: string, recordId: string): RecordSyncStatus {
+      return tracker.statusOf(collectionName, recordId);
     },
 
     collection<K extends keyof C & string>(name: K): CollectionHandles<C>[K] {
@@ -308,7 +429,8 @@ export async function openSpace<C extends CollectionMap>({
 
     applyUpdate(update: Uint8Array, origin?: unknown): void {
       if (closed) throw new Error('space is closed');
-      Y.applyUpdate(doc, update, origin);
+      // A distinct origin (and `local: false`) keeps these out of pending.
+      Y.applyUpdate(doc, update, origin ?? REMOTE_ORIGIN);
       // The doc's 'update' listener fires automatically, so subscribers
       // are notified and the snapshot is marked stale.
     },
@@ -321,6 +443,10 @@ export async function openSpace<C extends CollectionMap>({
       for (const handle of Object.values(handles) as CollectionHandle<FieldMap>[]) {
         handle.markClosed();
       }
+      connection?.destroy();
+      stopTracking();
+      // Flushes waiting pending writes.
+      await pendingStore.close();
       await provider.destroy();
       doc.destroy();
       // Clear all subscribers so no callbacks fire after close.
