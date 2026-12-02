@@ -7,7 +7,11 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const KOBO_PER_NAIRA = 100;
 
-/** Formats whole kobo as naira, for example 125000 becomes `₦1,250.00`. */
+/**
+ * Formats whole kobo as naira. Whole-naira amounts have no decimals
+ * (5000000 becomes `₦50,000`). Any kobo keeps two digits (5000050 becomes
+ * `₦50,000.50`).
+ */
 export function formatNaira(kobo: number): string {
   if (!Number.isSafeInteger(kobo)) {
     throw new Error(`formatNaira: ${kobo} is not a whole number of kobo`);
@@ -17,7 +21,8 @@ export function formatNaira(kobo: number): string {
   const naira = Math.floor(abs / KOBO_PER_NAIRA);
   const fraction = abs % KOBO_PER_NAIRA;
   const grouped = String(naira).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${negative ? "-" : ""}₦${grouped}.${String(fraction).padStart(2, "0")}`;
+  const decimals = fraction === 0 ? "" : `.${String(fraction).padStart(2, "0")}`;
+  return `${negative ? "-" : ""}₦${grouped}${decimals}`;
 }
 
 /**

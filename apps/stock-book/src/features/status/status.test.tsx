@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import type { SyncStatus } from "@revenant/core";
+import { NoShopBar, StatusBar } from "./status-bar";
+import { SyncBadge } from "./sync-badge";
+
+afterEach(cleanup);
+
+describe("StatusBar", () => {
+  const words: [SyncStatus, string][] = [
+    ["offline", "Offline"],
+    ["connecting", "Connecting"],
+    ["syncing", "Syncing"],
+    ["synced", "Synced"],
+  ];
+
+  it.each(words)("shows the word for %s", (status, word) => {
+    render(<StatusBar status={status} pending={0} />);
+    expect(screen.getByRole("status").textContent).toContain(word);
+  });
+
+  it("shows how many records are waiting", () => {
+    render(<StatusBar status="offline" pending={3} />);
+    expect(screen.getByText("3 waiting to sync")).toBeTruthy();
+  });
+
+  it("says nothing is waiting when the count is zero", () => {
+    render(<StatusBar status="synced" pending={0} />);
+    expect(screen.getByText("Nothing waiting to sync")).toBeTruthy();
+  });
+
+});
+
+describe("NoShopBar", () => {
+  it("shows the message and no sync status", () => {
+    render(<NoShopBar message="No shop on this phone yet" />);
+    expect(screen.getByText("No shop on this phone yet")).toBeTruthy();
+    expect(screen.queryByText("Offline")).toBeNull();
+    expect(screen.queryByText(/waiting to sync/)).toBeNull();
+  });
+});
+
+describe("SyncBadge", () => {
+  it("says 'on this phone' for local records", () => {
+    render(<SyncBadge status="local" />);
+    expect(screen.getByText("on this phone")).toBeTruthy();
+  });
+
+  it("says 'synced' for synced records", () => {
+    render(<SyncBadge status="synced" />);
+    expect(screen.getByText("synced")).toBeTruthy();
+  });
+});

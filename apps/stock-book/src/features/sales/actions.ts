@@ -4,7 +4,7 @@
  */
 import { normalizeKey } from "@revenant/core";
 import type { Shop } from "../../space/open-shop";
-import { changedMiddle } from "./text-edit";
+import { rebaseChange, type TextChange } from "./text-edit";
 import {
   validatePriceKobo,
   validateQuantity,
@@ -26,7 +26,15 @@ export interface ProductEdit {
   unit?: string;
   priceKobo?: number;
   lowStockAt?: number;
+  /** The notes the person wants. */
   notes?: string;
+  /**
+   * The notes text the person started editing from. When given, only the
+   * change from this text to `notes` is applied, on top of the current notes,
+   * so edits other phones made in the meantime are kept. When left out,
+   * `notes` is compared with the current notes.
+   */
+  notesBase?: string;
 }
 
 export interface AddedProduct {
@@ -145,16 +153,26 @@ export function editProduct(space: Shop, id: string, edit: ProductEdit): Result<
     patch.lowStockAt = low.value;
   }
 
-  if (Object.keys(patch).length > 0) {
-    products.update(id, patch);
-  }
-
+  // Work out the notes change before writing anything, so a conflict leaves
+  // the product untouched.
+  let notesChange: TextChange | null = null;
   if (edit.notes !== undefined) {
     // Replace only the part that changed. Text another phone edited elsewhere
     // in the note is never deleted and retyped, so both edits survive.
-    const change = changedMiddle(product.notes, edit.notes);
-    if (change !== null) products.editText(id, "notes", change);
+    const rebased = rebaseChange(edit.notesBase ?? product.notes, edit.notes, product.notes);
+    if (!rebased.ok) {
+      return fail(
+        "Another phone changed these notes at the same spot. Your text is still here. " +
+          "Copy it, close this sheet, and edit the notes again.",
+      );
+    }
+    notesChange = rebased.change;
   }
+
+  if (Object.keys(patch).length > 0) {
+    products.update(id, patch);
+  }
+  if (notesChange !== null) products.editText(id, "notes", notesChange);
   return { ok: true, value: undefined };
 }
 
@@ -203,4 +221,22 @@ export function sellProduct(
   });
   products.decrement(productId, "stock", qty.value);
   return { ok: true, value: saleId };
+}
+
+/**
+ * Takes back a sale: removes the sale record and adds its quantity back to the
+ * product's stock with `increment`. Adding back, instead of setting stock,
+ * keeps restocks and sales other phones made in the meantime. If the product
+ * has since been deleted, only the sale is removed.
+ */
+export function undoSale(space: Shop, saleId: string): Result<void> {
+  const sales = space.collection("sales");
+  const sale = sales.get(saleId);
+  if (sale === undefined) return fail("This sale was already removed.");
+  sales.remove(saleId);
+  const products = space.collection("products");
+  if (products.get(sale.productId) !== undefined) {
+    products.increment(sale.productId, "stock", sale.quantity);
+  }
+  return { ok: true, value: undefined };
 }

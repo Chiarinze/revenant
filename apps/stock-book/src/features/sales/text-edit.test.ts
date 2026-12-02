@@ -1,6 +1,54 @@
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
-import { changedMiddle } from "./text-edit";
+import { changedMiddle, rebaseChange } from "./text-edit";
+
+function rebased(base: string, edited: string, current: string): string | null {
+  const result = rebaseChange(base, edited, current);
+  if (!result.ok) return null;
+  return result.change === null ? current : apply(current, result.change);
+}
+
+describe("rebaseChange", () => {
+  it("applies the change as is when nothing else changed", () => {
+    expect(rebased("pays cash", "pays transfer", "pays cash")).toBe("pays transfer");
+  });
+
+  it("changes nothing when the edit equals the base", () => {
+    expect(rebased("abc", "abc", "abc X")).toBe("abc X");
+  });
+
+  it("keeps an edit made later in the text", () => {
+    expect(rebased("Supplier: Mama, pays cash", "Vendor: Mama, pays cash", "Supplier: Mama, pays transfer")).toBe(
+      "Vendor: Mama, pays transfer",
+    );
+  });
+
+  it("keeps an edit made earlier in the text", () => {
+    expect(rebased("Supplier: Mama, pays cash", "Supplier: Mama, pays transfer", "Vendor: Mama, pays cash")).toBe(
+      "Vendor: Mama, pays transfer",
+    );
+  });
+
+  it("keeps text another phone added at both ends", () => {
+    expect(rebased("middle part here", "middle bit here", ">> middle part here <<")).toBe(
+      ">> middle bit here <<",
+    );
+  });
+
+  it("fails when the other phone changed the same words", () => {
+    expect(rebaseChange("Supplier: Mama Ngozi", "Supplier: Mama Ada", "Supplier: Oga Bello")).toEqual({
+      ok: false,
+    });
+  });
+
+  it("fails rather than guess when the spot appears twice", () => {
+    expect(rebaseChange("a", "b", "a a").ok).toBe(false);
+  });
+
+  it("handles adding text to an empty note that is still empty", () => {
+    expect(rebased("", "hello", "")).toBe("hello");
+  });
+});
 
 function apply(oldText: string, change: { index: number; delete: number; insert: string }): string {
   return oldText.slice(0, change.index) + change.insert + oldText.slice(change.index + change.delete);

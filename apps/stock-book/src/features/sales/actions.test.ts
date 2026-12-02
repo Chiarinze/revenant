@@ -190,6 +190,32 @@ describe("editProduct", () => {
     expect(product(id)?.notes).toBe("");
   });
 
+  it("applies only the change from notesBase on top of the current notes", () => {
+    const id = add();
+    editProduct(space, id, { notes: "Supplier: Mama Ngozi, pays cash" });
+    // Another phone's edit arrives after the sheet opened with the text above.
+    editProduct(space, id, { notes: "Supplier: Mama Ngozi, pays transfer" });
+    const result = editProduct(space, id, {
+      notes: "Vendor: Mama Ngozi, pays cash",
+      notesBase: "Supplier: Mama Ngozi, pays cash",
+    });
+    expect(result.ok).toBe(true);
+    expect(product(id)?.notes).toBe("Vendor: Mama Ngozi, pays transfer");
+  });
+
+  it("changes nothing when notes conflict, not even other fields", () => {
+    const id = add();
+    editProduct(space, id, { notes: "Supplier: Mama Ngozi" });
+    editProduct(space, id, { notes: "Supplier: Oga Bello" });
+    const result = editProduct(space, id, {
+      unit: "carton",
+      notes: "Supplier: Mama Ada",
+      notesBase: "Supplier: Mama Ngozi",
+    });
+    expect(result.ok).toBe(false);
+    expect(product(id)).toMatchObject({ unit: "bag", notes: "Supplier: Oga Bello" });
+  });
+
   it("fixes the spelling of a name that keeps the same key", () => {
     const id = add("rice");
     expect(editProduct(space, id, { name: "Rice" }).ok).toBe(true);

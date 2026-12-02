@@ -105,59 +105,59 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/stoc
 - [x] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Screens
-  - [ ] 5.1 Build the setup screen in `src/features/setup/`
+- [x] 5. Screens
+  - [x] 5.1 Build the setup screen in `src/features/setup/`
     - "Start a new shop" and "Join a shop" (paste a link); open the saved shop immediately on launch, offline included; handle `#shop=<id>` on load
     - Show a clear message for an invalid join link with options to start or join again
     - Component tests for each path
     - _Requirements: 1.1, 1.2, 1.4_
 
-  - [ ] 5.2 Build the status bar in `src/features/status/`
+  - [x] 5.2 Build the status bar in `src/features/status/`
     - Always visible: status dot and word (offline, connecting, syncing, synced), "N waiting to sync", and a warning when storage is not durable
     - A small `SyncBadge` component ("on this phone" or "synced") reused by rows
     - Component tests for each status and for the pending count
     - _Requirements: 4.1, 4.2, 4.3_
 
-  - [ ] 5.3 Build the products screen in `src/features/products/`
+  - [x] 5.3 Build the products screen in `src/features/products/`
     - Search box that doubles as the add box with duplicate suggestions; list with stock, unit, price, low-stock and "check stock" badges, and a sync badge per row
     - Large touch targets at 360 px
     - Component tests for adding, suggestions and badges
     - _Requirements: 2.1, 2.2, 2.3, 3.3, 3.4, 4.2_
 
-  - [ ] 5.4 Build the product sheet in `src/features/products/`
+  - [x] 5.4 Build the product sheet in `src/features/products/`
     - Sell (quantity stepper), restock, edit unit, price, low-stock level and notes, fix the name, delete with confirmation
     - Wire to the actions from 3.3; show validation errors inline
     - Component tests for sell, restock, edit and delete
     - _Requirements: 2.4, 2.5, 3.1, 3.2, 3.3_
 
-  - [ ] 5.5 Build the sales screen in `src/features/sales/`
+  - [x] 5.5 Build the sales screen in `src/features/sales/`
     - Today's total in naira and number of sales from `todayTotals`; recent sales list with sync badges
     - Component tests with sample sales
     - _Requirements: 3.5, 4.2_
 
-  - [ ] 5.6 Add `qrcode` and build the share screen in `src/features/setup/`
+  - [x] 5.6 Add `qrcode` and build the share screen in `src/features/setup/`
     - Reason: renders the join link as a QR code so another phone can scan to join (see Overview)
     - Show the join link, QR code, a copy button, and the demo warning that anyone with the link can see the shop's data
     - Component tests for link content and the warning text
     - _Requirements: 1.3, 6.1_
 
-- [ ] 6. Wiring, install prompt and offline
-  - [ ] 6.1 Wire the app shell in `src/App.tsx`
+- [x] 6. Wiring, install prompt and offline
+  - [x] 6.1 Wire the app shell in `src/App.tsx`
     - Route between setup, products, sales and share with simple state (no router dependency); status bar on every screen; tab navigation sized for thumbs
     - Component test that the shell opens an existing shop without network
     - _Requirements: 1.2, 4.3, 5.3_
 
-  - [ ] 6.2 Implement the install prompt in `src/features/install/`
+  - [x] 6.2 Implement the install prompt in `src/features/install/`
     - Capture `beforeinstallprompt`, show an install button with a short explanation that installing keeps data safer on the phone
     - Use space.persisted from core (do not call navigator.storage.persist again); show the "installing keeps data safer" message while it is false
     - _Requirements: 5.2_
 
-  - [ ] 6.3 Verify the production build
+  - [x] 6.3 Verify the production build
     - Add a build step check: `pnpm --filter @revenant/stock-book build` succeeds and `dist/` contains the manifest and service worker (test that reads the build output or config)
     - Add a `deploy` script: `wrangler pages deploy dist --project-name revenant-stock-book`
     - _Requirements: 5.1_
 
-- [ ] 7. Final checkpoint - Ensure all tests pass
+- [x] 7. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

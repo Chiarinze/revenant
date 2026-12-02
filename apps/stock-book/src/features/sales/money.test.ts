@@ -8,18 +8,23 @@ import {
 } from "./money";
 
 describe("formatNaira", () => {
-  it("formats whole naira with two decimals", () => {
-    expect(formatNaira(125000)).toBe("₦1,250.00");
+  it("formats whole naira without decimals", () => {
+    expect(formatNaira(125000)).toBe("₦1,250");
+    expect(formatNaira(5000000)).toBe("₦50,000");
+  });
+  it("keeps kobo when they are not zero", () => {
+    expect(formatNaira(5000050)).toBe("₦50,000.50");
+    expect(formatNaira(125010)).toBe("₦1,250.10");
   });
   it("formats zero", () => {
-    expect(formatNaira(0)).toBe("₦0.00");
+    expect(formatNaira(0)).toBe("₦0");
   });
   it("pads single-digit kobo", () => {
     expect(formatNaira(5)).toBe("₦0.05");
     expect(formatNaira(100005)).toBe("₦1,000.05");
   });
   it("groups millions", () => {
-    expect(formatNaira(123456789000)).toBe("₦1,234,567,890.00");
+    expect(formatNaira(123456789000)).toBe("₦1,234,567,890");
   });
   it("formats negative amounts", () => {
     expect(formatNaira(-250)).toBe("-₦2.50");
