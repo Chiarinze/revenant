@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { usePersisted } from "../../hooks/useSpace";
 import type { Shop } from "../../space/open-shop";
 import { dismissNotice, isNoticeDismissed } from "./dismiss-store";
+import { needsIosInstallHint } from "./ios";
 
 /** The browser's install event. It is not in TypeScript's DOM types yet. */
 export interface BeforeInstallPromptEvent extends Event {
@@ -46,10 +47,13 @@ export interface InstallPromptViewProps {
   canInstall: boolean;
   onInstall: () => void;
   onDismiss: () => void;
+  /** On iOS outside the home screen: show the manual steps, never an Install button. */
+  iosHint?: boolean;
 }
 
 const STORAGE_WARNING =
   "Storage may be cleared by this phone. Installing this app keeps your data safer on this phone.";
+const IOS_STEPS = "Install: tap Share, then Add to Home Screen";
 const INSTALL_HINT = "Install this app to open it from your home screen.";
 
 /**
@@ -62,10 +66,15 @@ export function InstallPromptView({
   canInstall,
   onInstall,
   onDismiss,
+  iosHint = false,
 }: InstallPromptViewProps) {
   const [open, setOpen] = useState(false);
-  if (persisted && !canInstall) return null;
-  const summary = persisted ? "Install for quick access" : "Storage not protected";
+  if (persisted && !canInstall && !iosHint) return null;
+  const summary = iosHint
+    ? IOS_STEPS
+    : persisted
+      ? "Install for quick access"
+      : "Storage not protected";
   const details = persisted ? INSTALL_HINT : STORAGE_WARNING;
   return (
     <aside
@@ -82,7 +91,7 @@ export function InstallPromptView({
           {summary}
           <span className="ml-1 font-normal underline">{open ? "Hide" : "Details"}</span>
         </button>
-        {canInstall && (
+        {canInstall && !iosHint && (
           <button
             type="button"
             onClick={onInstall}
@@ -110,9 +119,11 @@ export function InstallPrompt({ space }: { space: Shop }) {
   const persisted = usePersisted(space);
   const { canInstall, install } = useInstallPrompt();
   const [dismissed, setDismissed] = useState(() => isNoticeDismissed());
+  const [iosHint] = useState(() => needsIosInstallHint());
   if (dismissed) return null;
   return (
     <InstallPromptView
+      iosHint={iosHint}
       persisted={persisted}
       canInstall={canInstall}
       onInstall={() => void install()}

@@ -196,13 +196,21 @@ function Sheet({
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-black/40">
       {/* The sheet covers the page, so it carries its own status bar. */}
-      <ShopStatusBar space={space} />
-      <div className="min-h-8 flex-1" onClick={onClose} aria-hidden="true" />
+      <div className="mx-auto w-full max-w-md">
+        <ShopStatusBar space={space} />
+      </div>
+      {/* Tapping the dim area closes the sheet. Bottom sheet on phones, centred panel above 640px. */}
+      <div
+        className="flex min-h-0 flex-1 flex-col justify-end sm:justify-center"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={product.name}
-        className="max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-8"
+        className="mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-4 pb-8 sm:rounded-2xl sm:pb-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -371,6 +379,7 @@ function Sheet({
             </button>
           )}
         </section>
+      </div>
       </div>
     </div>
   );

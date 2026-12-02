@@ -56,6 +56,27 @@ describe("InstallPromptView", () => {
     expect(container.textContent).toBe("");
   });
 
+  it("on iOS shows the manual steps and never an Install button", () => {
+    render(<InstallPromptView persisted={false} canInstall={false} iosHint onInstall={noop} onDismiss={noop} />);
+    expect(screen.getByText("Install: tap Share, then Add to Home Screen")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
+    expect(screen.queryByText("Storage not protected")).toBeNull();
+  });
+
+  it("on iOS shows the steps even when storage is durable, and can be dismissed", () => {
+    const onDismiss = vi.fn();
+    render(<InstallPromptView persisted canInstall={false} iosHint onInstall={noop} onDismiss={onDismiss} />);
+    expect(screen.getByText(/Add to Home Screen/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
+
+  it("on iOS still opens the storage details on tap when storage is not durable", () => {
+    render(<InstallPromptView persisted={false} canInstall={false} iosHint onInstall={noop} onDismiss={noop} />);
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    expect(screen.getByText(/Storage may be cleared by this phone/)).toBeTruthy();
+  });
+
   it("calls onDismiss from the close button", () => {
     const onDismiss = vi.fn();
     render(<InstallPromptView persisted={false} canInstall={false} onInstall={noop} onDismiss={onDismiss} />);
@@ -97,6 +118,21 @@ describe("InstallPrompt", () => {
       await waitFor(() => expect(prompt).toHaveBeenCalledOnce());
       await waitFor(() => expect(screen.queryByRole("button", { name: "Install" })).toBeNull());
     });
+  });
+
+  it("shows the iOS steps on an iPhone browser tab", async () => {
+    const spy = vi
+      .spyOn(navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) CriOS/124.0 Mobile/15E148");
+    try {
+      await withPhone(async (space) => {
+        render(<InstallPrompt space={space} />);
+        expect(screen.getByText("Install: tap Share, then Add to Home Screen")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("remembers on this phone that the line was dismissed", async () => {

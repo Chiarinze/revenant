@@ -62,6 +62,23 @@ describe("ProductSheet", () => {
     expect(screen.queryByText(/Stock updated/)).toBeNull();
   });
 
+  it("caps the panel at the main content width and centres it", () => {
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.className).toContain("max-w-md");
+    expect(dialog.className).toContain("mx-auto");
+    expect(dialog.className).toContain("sm:rounded-2xl");
+    // The dim area around it centres the panel above 640px.
+    expect(dialog.parentElement?.className).toContain("sm:justify-center");
+  });
+
+  it("closes when the dim area is tapped, but not when the panel is", () => {
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(dialog.parentElement as HTMLElement);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("shows the stock in words with the unit pluralised", () => {
     expect(screen.getByText(/10 bags in stock/)).toBeTruthy();
   });
