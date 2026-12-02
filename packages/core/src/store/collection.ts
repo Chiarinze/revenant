@@ -70,6 +70,7 @@ export class CollectionHandle<F extends FieldMap> {
   private readonly doc: Y.Doc;
   private readonly name: string;
   private readonly descriptor: CollectionDescriptor<F>;
+  private closed = false;
 
   constructor(
     name: string,
@@ -79,6 +80,20 @@ export class CollectionHandle<F extends FieldMap> {
     this.name = name;
     this.descriptor = descriptor;
     this.doc = doc;
+  }
+
+  /**
+   * Called by the owning Space when it is closed.
+   * After this, every public method throws "space is closed".
+   */
+  markClosed(): void {
+    this.closed = true;
+  }
+
+  private assertOpen(): void {
+    if (this.closed) {
+      throw new Error('space is closed');
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -99,6 +114,7 @@ export class CollectionHandle<F extends FieldMap> {
    * Requirements: 3.1, 3.7
    */
   create(fields: InferRecord<ValueFields<F>>): string {
+    this.assertOpen();
     // Validate every key in the input before touching the doc.
     for (const fieldName of Object.keys(fields)) {
       const kind = this.descriptor.fields[fieldName] as
@@ -178,6 +194,7 @@ export class CollectionHandle<F extends FieldMap> {
    * Requirements: 3.2
    */
   get(id: string): (InferRecord<F> & { id: string }) | undefined {
+    this.assertOpen();
     if (!hasRecord(this.doc, this.name, id)) return undefined;
     if (isDeleted(this.doc, this.name, id)) return undefined;
 
@@ -195,6 +212,7 @@ export class CollectionHandle<F extends FieldMap> {
    * Requirements: 3.2
    */
   all(): (InferRecord<F> & { id: string })[] {
+    this.assertOpen();
     const ids = getRecordIds(this.doc, this.name);
     const result: (InferRecord<F> & { id: string })[] = [];
     for (const id of ids) {
@@ -214,6 +232,7 @@ export class CollectionHandle<F extends FieldMap> {
    * @throws if the record is missing or deleted.
    */
   update(id: string, patch: Partial<InferRecord<ValueFields<F>>>): void {
+    this.assertOpen();
     if (!hasRecord(this.doc, this.name, id)) {
       throw new Error(`Record "${id}" does not exist in collection "${this.name}"`);
     }
@@ -277,6 +296,7 @@ export class CollectionHandle<F extends FieldMap> {
    * @throws if the field is not a counter, or if the record is missing/deleted.
    */
   increment(id: string, field: CounterKeys<F>, amount: number): void {
+    this.assertOpen();
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       throw new Error(`increment amount must be a positive safe integer, got ${amount}`);
     }
@@ -314,6 +334,7 @@ export class CollectionHandle<F extends FieldMap> {
    * @throws if the field is not a counter, or if the record is missing/deleted.
    */
   decrement(id: string, field: CounterKeys<F>, amount: number): void {
+    this.assertOpen();
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       throw new Error(`decrement amount must be a positive safe integer, got ${amount}`);
     }
@@ -355,6 +376,7 @@ export class CollectionHandle<F extends FieldMap> {
     field: TextKeys<F>,
     op: { index: number; insert?: string; delete?: number },
   ): void {
+    this.assertOpen();
     const kind = this.descriptor.fields[field] as
       | ValueKind<unknown>
       | CounterKind
@@ -418,6 +440,7 @@ export class CollectionHandle<F extends FieldMap> {
    * @throws if the record is missing or already deleted.
    */
   remove(id: string): void {
+    this.assertOpen();
     if (!hasRecord(this.doc, this.name, id)) {
       throw new Error(`Record "${id}" does not exist in collection "${this.name}"`);
     }

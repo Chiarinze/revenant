@@ -1,1 +1,41 @@
-// Public API — populated in later tasks.
+/**
+ * Public API for @revenant/core.
+ *
+ * Apps import only from this file — never from internal subpaths.
+ */
+
+// ---------------------------------------------------------------------------
+// Schema declaration
+// ---------------------------------------------------------------------------
+
+export { value, counter, text } from './schema/kinds.js';
+export type { ValueKind, CounterKind, TextKind, FieldKind } from './schema/kinds.js';
+
+export { collection } from './schema/collection.js';
+export type {
+  FieldMap,
+  ValueFields,
+  InferRecord,
+  CollectionDescriptor,
+  CollectionOptions,
+} from './schema/collection.js';
+
+export { defineSchema } from './schema/define-schema.js';
+export type { Schema, CollectionMap } from './schema/define-schema.js';
+
+// ---------------------------------------------------------------------------
+// Space
+// ---------------------------------------------------------------------------
+
+export { openSpace } from './space/open-space.js';
+export type {
+  Space,
+  Snapshot,
+  SubscribeCallback,
+} from './space/open-space.js';
+
+// ---------------------------------------------------------------------------
+// CollectionHandle
+// ---------------------------------------------------------------------------
+
+export { CollectionHandle } from './store/collection.js';

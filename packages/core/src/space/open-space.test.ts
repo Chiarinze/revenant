@@ -328,6 +328,7 @@ describe('space.close', () => {
   });
 });
 
+
 // ---------------------------------------------------------------------------
 // persisted — marks snapshot stale (Requirement 4.3)
 // ---------------------------------------------------------------------------
@@ -502,5 +503,74 @@ describe('encodeState / applyUpdate — two-space sync', () => {
 
     await spaceA.close();
     await spaceB.close();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// CollectionHandle methods throw after close — Requirement (task 8)
+// ---------------------------------------------------------------------------
+
+describe('CollectionHandle methods throw after space.close', () => {
+  it('create throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    await space.close();
+    expect(() => products.create({ name: 'Rice', unit: 'kg' })).toThrowError(/space is closed/);
+  });
+
+  it('get throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    const id = products.create({ name: 'Rice', unit: 'kg' });
+    await space.close();
+    expect(() => products.get(id)).toThrowError(/space is closed/);
+  });
+
+  it('all throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    await space.close();
+    expect(() => products.all()).toThrowError(/space is closed/);
+  });
+
+  it('update throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    const id = products.create({ name: 'Rice', unit: 'kg' });
+    await space.close();
+    expect(() => products.update(id, { unit: 'bag' })).toThrowError(/space is closed/);
+  });
+
+  it('increment throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    const id = products.create({ name: 'Rice', unit: 'kg' });
+    await space.close();
+    expect(() => products.increment(id, 'stock', 1)).toThrowError(/space is closed/);
+  });
+
+  it('decrement throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    const id = products.create({ name: 'Rice', unit: 'kg' });
+    products.increment(id, 'stock', 5);
+    await space.close();
+    expect(() => products.decrement(id, 'stock', 1)).toThrowError(/space is closed/);
+  });
+
+  it('editText throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    const id = products.create({ name: 'Rice', unit: 'kg' });
+    await space.close();
+    expect(() => products.editText(id, 'notes', { index: 0, insert: 'x' })).toThrowError(/space is closed/);
+  });
+
+  it('remove throws "space is closed" on a handle obtained before close', async () => {
+    const space = await openSpace({ id: freshId(), schema });
+    const products = space.collection('products');
+    const id = products.create({ name: 'Rice', unit: 'kg' });
+    await space.close();
+    expect(() => products.remove(id)).toThrowError(/space is closed/);
   });
 });

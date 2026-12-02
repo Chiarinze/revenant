@@ -317,6 +317,10 @@ export async function openSpace<C extends CollectionMap>({
       // Idempotent — subsequent calls are a no-op.
       if (closed) return;
       closed = true;
+      // Mark every collection handle closed so operations on them throw.
+      for (const handle of Object.values(handles) as CollectionHandle<FieldMap>[]) {
+        handle.markClosed();
+      }
       await provider.destroy();
       doc.destroy();
       // Clear all subscribers so no callbacks fire after close.

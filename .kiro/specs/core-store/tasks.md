@@ -107,58 +107,58 @@ Build `packages/core` from scratch: monorepo scaffolding, schema declaration, th
     - Test: two spaces exchange encodeState/applyUpdate and end up with identical snapshots
     - _Requirements: 2.4, 4.1, 4.2, 4.3_
 
-- [ ] 7. Property-based tests
-  - [ ] 7.1 Write property test for convergence (Property 1)
+- [x] 7. Property-based tests
+  - [x] 7.1 Write property test for convergence (Property 1)
     - Use fast-check to generate 2–4 independent Y.Doc copies applying random sequences of create (random and natural-key), update, increment, decrement, editText and remove operations
     - Exchange all state updates between every pair of copies in random order, random grouping, and with duplicates
     - Assert all snapshots are deep-equal
     - **Property 1: Convergence**
     - **Validates: Requirements 5.1**
 
-  - [ ] 7.2 Write property test for counter sum (Property 2)
+  - [x] 7.2 Write property test for counter sum (Property 2)
     - Generate random increment and decrement operations across multiple copies of one doc
     - Sync all copies and assert that the counter's value equals total increments minus total decrements
     - **Property 2: Counter sum**
     - **Validates: Requirements 3.4, 5.2**
 
-  - [ ] 7.3 Write property test for no lost tab writes (Property 3)
+  - [x] 7.3 Write property test for no lost tab writes (Property 3)
      - Simulate two tabs on one device: two Y.Doc instances opened with the same space ID and the same IndexedDB name, each with its own clientID
     - Make concurrent counter changes in both, sync them, and assert no change is lost
     - **Property 3: No lost tab writes**
     - **Validates: Requirements 5.3**
 
-  - [ ] 7.4 Write property test for natural-key merge (Property 4)
+  - [x] 7.4 Write property test for natural-key merge (Property 4)
     - Generate two copies that each call `create` with keys that normalise to the same value
     - Have each copy apply counter increments and text edits independently, then sync
     - Assert the result is one record with counter equal to the sum of both copies' changes and all text edits present
     - **Property 4: Natural-key merge**
     - **Validates: Requirements 3.7, 5.6**
 
-  - [ ] 7.5 Write property test for idempotence (Property 5)
+  - [x] 7.5 Write property test for idempotence (Property 5)
     - For any sequence of operations, encode the state once and apply the same update twice
     - Assert the result equals applying it once
     - **Property 5: Idempotence**
     - **Validates: Requirements 5.1**
 
-  - [ ] 7.6 Write property test for delete exclusion (Property 6)
+  - [x] 7.6 Write property test for delete exclusion (Property 6)
     - Generate records across multiple copies, randomly delete some, sync all copies
     - Assert every deleted record is absent from `all()` on every copy
     - **Property 6: Delete exclusion**
     - **Validates: Requirements 3.6**
 
-  - [ ] 7.7 Write property test for persistence round-trip (Property 7)
+  - [x] 7.7 Write property test for persistence round-trip (Property 7)
     - Write arbitrary data to a space backed by fake-indexeddb, call `close()`, reopen with the same ID
     - Assert the snapshot is identical before close and after reopen
     - **Property 7: Persistence round-trip**
     - **Validates: Requirements 2.3**
 
-- [ ] 8. Wire public API
+- [x] 8. Wire public API
   - Export `defineSchema`, `collection`, `value`, `counter`, `text`, `openSpace`, and all relevant types from `packages/core/src/index.ts`
   - Confirm that nothing beyond the public barrel file needs to be imported by an app
   - CollectionHandle methods must throw "space is closed" after the space is closed (handles obtained before close included); test it with a write after close
   - _Requirements: 1.1, 1.2, 1.3, 2.1, 3.1–3.7, 4.1–4.3, 5.1–5.6_
 
-- [ ] 9. Final checkpoint — Ensure all tests pass
+- [x] 9. Final checkpoint — Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
