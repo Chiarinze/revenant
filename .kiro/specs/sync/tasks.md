@@ -121,19 +121,19 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
     - Extend `packages/core/src/space/open-space.test.ts` or add `open-space-sync.test.ts`.
     - _Requirements: 1.2, 1.4, 4.1, 4.2, 4.3, 5.4_
 
-- [ ] 8. Convergence testing with a fake room
-  - [ ] 8.1 Build the fake in-memory room test helper
+- [x] 8. Convergence testing with a fake room
+  - [x] 8.1 Build the fake in-memory room test helper
     - Create `packages/core/src/sync/fake-room.ts` (test-only, not exported from `index.ts`): a Y.Doc plus a message queue that can drop, delay, reorder and duplicate deliveries between disconnects, and that answers `confirm` with its state vector.
     - Implement it as a `SyncTransport` for `connect.ts`.
     - _Requirements: 2.1, 2.2, 5.2_
 
-  - [ ] 8.2 Write property test for offline-then-sync convergence
+  - [x] 8.2 Write property test for offline-then-sync convergence
     - **Property 1: Offline then sync converges**
     - Generate random edits (values, counters, text) on 2–3 spaces while disconnected, then random sequences of disconnects and reconnects with reordered and duplicated deliveries. Check all copies and the room end with identical snapshots.
     - **Validates: Requirements 2.1, 2.2**
     - File: `packages/core/src/sync/convergence.test.ts`
 
-- [ ] 9. Checkpoint - Ensure all tests pass
+- [x] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise. Run `pnpm typecheck` and `pnpm test` in `packages/core`.
 
 - [ ] 10. Implement the sync server
