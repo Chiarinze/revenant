@@ -1,0 +1,15 @@
+{
+  "name": "revenant-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "RevenantRoom", "class_name": "RevenantRoom" }]
+  },
+  // Free plan: only SQLite-backed Durable Objects are available.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RevenantRoom"] }],
+  "vars": {
+    // Largest accepted WebSocket message in bytes.
+    "MAX_MESSAGE_BYTES": "1048576"
+  }
+}

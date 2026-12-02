@@ -51,7 +51,11 @@ export function createProviderTransport(
   doc: Y.Doc,
 ): SyncTransport {
   // `connect: false`: nothing happens until `connect()` is called.
-  const provider = new YProvider(host, room, doc, { connect: false });
+  const provider = new YProvider(host, room, doc, {
+    connect: false,
+    // Matches the server's `RevenantRoom` binding (kebab-case). The provider default is "main".
+    party: 'revenant-room',
+  });
   return {
     connect() {
       provider.connect().catch((err: unknown) => {

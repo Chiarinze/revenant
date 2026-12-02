@@ -136,22 +136,22 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
 - [x] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise. Run `pnpm typecheck` and `pnpm test` in `packages/core`.
 
-- [ ] 10. Implement the sync server
-  - [ ] 10.1 Scaffold `server/`
+- [x] 10. Implement the sync server
+  - [x] 10.1 Scaffold `server/`
     - Create `server/package.json` (private, workspace member, with `typecheck` and `test` scripts), `tsconfig.json` extending `tsconfig.base.json` in strict mode, `vitest.config.ts`, and `wrangler.jsonc` declaring the `RevenantRoom` Durable Object binding and migration. Add `server` to `pnpm-workspace.yaml` if it is not already covered.
     - Add dependencies `y-partyserver`, `yjs`, `partyserver`, and dev dependencies `wrangler` and `@cloudflare/workers-types`. Why: `y-partyserver` provides `YServer` (document load/save hooks, Yjs protocol); `partyserver` is its required base; `wrangler` and the types are needed to build and typecheck a Worker. Note this in the commit message. No secrets in the repo; configuration comes from environment variables or wrangler vars.
     - _Requirements: 3.1, 6.1_
 
-  - [ ] 10.2 Implement room-name validation and message size cap
+  - [x] 10.2 Implement room-name validation and message size cap
     - Create `server/src/limits.ts` with `isValidRoomName(name)` (16–64 characters, `[A-Za-z0-9_-]`) and `isMessageTooLarge(size, max)`. Read the maximum size from an environment variable with a sensible default.
     - _Requirements: 6.1, 6.2_
 
-  - [ ] 10.3 Write unit tests for validation and size cap
+  - [x] 10.3 Write unit tests for validation and size cap
     - Test boundary lengths 15/16/64/65, invalid characters, and the size limit at, below and above the cap.
     - File: `server/src/limits.test.ts`
     - _Requirements: 6.1, 6.2_
 
-  - [ ] 10.4 Implement `RevenantRoom` and the Worker entry
+  - [x] 10.4 Implement `RevenantRoom` and the Worker entry
     - Create `server/src/room.ts` exporting `RevenantRoom extends YServer`. `onLoad` reads the stored document from Durable Object storage; `onSave` writes it; use `callbackOptions` debounce so saves happen periodically while editing.
     - Handle the custom `confirm` message by replying with `Y.encodeStateVector(this.document)` encoded as base64. Implement the encoding as a small pure helper, shared in shape with the client parser.
     - Reject connections with an invalid room name and messages above the size cap, before they reach the document.
@@ -160,12 +160,12 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
     - Before writing code, read node_modules/y-partyserver/README.md and its type definitions, and use the exact method names for custom messages, onLoad/onSave and callbackOptions
     - _Requirements: 3.1, 3.2, 3.3, 2.1, 6.1, 6.2, 5.2_
 
-  - [ ] 10.5 Write unit tests for the confirm reply and storage
+  - [x] 10.5 Write unit tests for the confirm reply and storage
     - Test with a fake storage object: `onLoad` restores a saved document, `onSave` persists it, and the `confirm` reply decodes to the room document's state vector after updates are applied.
     - File: `server/src/room.test.ts`
     - _Requirements: 3.1, 3.2, 3.3, 5.2_
 
-- [ ] 11. Final checkpoint - Ensure all tests pass
+- [x] 11. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise. Run `pnpm typecheck` and `pnpm test` in `packages/core` and `server`.
 
 ## Notes
