@@ -25,7 +25,7 @@ space.recordStatus('products', id); // 'local' | 'synced'
 
 ## Data Models
 - **Tracking local changes:** listen to `doc.on('afterTransaction')`. If `transaction.local` is true and the origin isn't the provider or another tab, collect the record IDs from the changed keys (`c:records` keys, `c:values` keys `recordId/field`, `c:tallies` keys `recordId/field/clientId`, text names `c:text:recordId/field`). For each, store `{ collection, recordId, clientId: doc.clientID, clock: <doc's own clock after the transaction> }`, replacing any older entry for the same record from the same client.
-- **Pending list (persisted):** map `collection/recordId` → list of `{ clientId, clock }`. A record is synced when, for every entry, `serverStateVector[clientId] >= clock`.
+- **Pending list (persisted):** one IndexedDB row per entry, key `collection/recordId/clientId`, value the clock. A local change puts only its own row (keeping the larger clock); a confirmation deletes only the rows the server state vector covers; load reads all rows. This keeps two tabs on one space from overwriting each other's entries. In memory it is a map `collection/recordId` → list of `{ clientId, clock }`. A record is synced when, for every entry, `serverStateVector[clientId] >= clock`.
 - **Confirmation:** after a local change while connected (debounced ~300 ms), on reconnect, and after the initial sync, send the custom `confirm` message. Because the WebSocket is ordered and the Durable Object handles messages one at a time, the reply reflects every update sent before the request.
 
 ## Error Handling

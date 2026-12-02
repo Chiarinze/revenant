@@ -25,6 +25,11 @@ export interface RecordRef {
   recordId: string;
 }
 
+/** One pending entry for one record, as written to the pending store. */
+export interface PendingMark extends RecordRef {
+  clientId: number;
+  clock: number;
+}
 /** Plain-data form of the pending list, safe to store in IndexedDB. */
 export type SerializedPending = Array<{
   collection: string;
@@ -79,20 +84,20 @@ export class PendingTracker {
   }
 
   /**
-   * Applies a server state vector. A record is removed only when the vector
-   * covers every pending entry for it. Returns the number of records cleared.
+   * Applies a server state vector. Each covered entry is dropped (the same
+   * rule the pending store applies to its rows); a record is removed once it
+   * has no entries left, so it stays pending while any entry is uncovered.
+   * Returns the number of records cleared.
    */
   confirm(serverStateVector: Map<number, number>): number {
     let cleared = 0;
     for (const [key, record] of this.records) {
-      let covered = true;
       for (const [clientId, clock] of record.entries) {
-        if ((serverStateVector.get(clientId) ?? 0) < clock) {
-          covered = false;
-          break;
+        if ((serverStateVector.get(clientId) ?? 0) >= clock) {
+          record.entries.delete(clientId);
         }
       }
-      if (covered) {
+      if (record.entries.size === 0) {
         this.records.delete(key);
         cleared++;
       }
@@ -232,7 +237,7 @@ export function extractTouchedRecords(
 export function trackLocalChanges(
   doc: Y.Doc,
   tracker: PendingTracker,
-  onChange: () => void,
+  onChange: (marks: PendingMark[]) => void,
 ): () => void {
   const handler = (transaction: Y.Transaction): void => {
     if (!transaction.local) return;
@@ -242,10 +247,13 @@ export function trackLocalChanges(
     const touched = extractTouchedRecords(transaction);
     if (touched.length === 0) return;
     const clock = Y.getState(doc.store, doc.clientID);
+    const marks: PendingMark[] = [];
     for (const ref of touched) {
       tracker.markLocal(ref.collection, ref.recordId, doc.clientID, clock);
+      marks.push({ ...ref, clientId: doc.clientID, clock });
     }
-    onChange();
+    // The caller writes each mark to the pending store (one row per entry).
+    onChange(marks);
   };
   doc.on('afterTransaction', handler);
   return () => doc.off('afterTransaction', handler);

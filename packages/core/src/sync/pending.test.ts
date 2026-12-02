@@ -227,10 +227,14 @@ describe('Property 2 — Pending clears exactly when confirmed', () => {
           } else {
             const vector = new Map(op.vector);
             tracker.confirm(vector);
+            // A server state vector only grows, so covered marks stay
+            // confirmed; a record is synced once no uncovered mark is left.
             for (const [record, list] of model) {
-              if (list.every((m) => (vector.get(m.client) ?? 0) >= m.clock)) {
-                model.delete(record);
-              }
+              const rest = list.filter(
+                (m) => (vector.get(m.client) ?? 0) < m.clock,
+              );
+              if (rest.length === 0) model.delete(record);
+              else model.set(record, rest);
             }
           }
           for (let r = 0; r < 4; r++) {

@@ -79,8 +79,8 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
 - [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise. Run `pnpm typecheck` and `pnpm test` in `packages/core`.
 
-- [ ] 6. Implement the connection wrapper
-  - [ ] 6.1 Implement `connect.ts`
+- [x] 6. Implement the connection wrapper
+  - [x] 6.1 Implement `connect.ts`
     - Create the `YProvider` from `y-partyserver/provider` for the doc, with room name = space ID and the configured `host`, BroadcastChannel cross-tab sync left on. This is the only file that imports the provider.
     - Map provider events to `'offline' | 'connecting' | 'syncing' | 'synced'`; expose `onStatusChange`, `connect()` and `disconnect()`/`destroy()`.
     - Reconnect with backoff is delegated to the provider; the doc stays fully usable while disconnected.
@@ -90,7 +90,7 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
     - Before writing code, read node_modules/y-partyserver/README.md and its type definitions, and use the exact method names for custom messages, onLoad/onSave and callbackOptions
     - _Requirements: 1.1, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 4.1, 5.2_
 
-  - [ ] 6.2 Write unit tests for status mapping and confirmation parsing
+  - [x] 6.2 Write unit tests for status mapping and confirmation parsing
     - Test the event-to-status mapping, that a malformed reply is ignored, and that `destroy()` stops further confirmations and releases resources.
     - File: `packages/core/src/sync/connect.test.ts`
     - _Requirements: 1.3, 1.4, 4.1_
