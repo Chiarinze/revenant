@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as Y from 'yjs';
 
-import { randomId, naturalKeyId } from './id.js';
+import { randomId, naturalKeyId, normalizeKey } from './id.js';
 import {
   recordsMapName,
   valuesMapName,
@@ -64,6 +64,26 @@ describe('naturalKeyId — error on empty result', () => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// normalizeKey
+// ---------------------------------------------------------------------------
+describe('normalizeKey', () => {
+  it('returns the bare key: "Rice (50 kg)" → "rice50kg"', () => {
+    expect(normalizeKey('Rice (50 kg)')).toBe('rice50kg');
+  });
+  it('strips tone marks and case: "Ògì" → "ogi"', () => {
+    expect(normalizeKey('Ògì')).toBe('ogi');
+  });
+  it('returns "" instead of throwing when nothing survives', () => {
+    expect(normalizeKey('!!!')).toBe('');
+    expect(normalizeKey('')).toBe('');
+  });
+  it('agrees with naturalKeyId for every non-empty result', () => {
+    for (const raw of ['Rice (50 kg)', 'RICE 50KG', 'İ', 'Ògì']) {
+      expect(naturalKeyId(raw)).toBe(`k:${normalizeKey(raw)}`);
+    }
+  });
+});
 // ---------------------------------------------------------------------------
 // randomId
 // ---------------------------------------------------------------------------

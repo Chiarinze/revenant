@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Mobile-first defaults: 360 px wide screens, large touch targets. */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    font-size: 16px;
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  input,
+  select,
+  textarea {
+    min-height: 48px;
+  }
+}
