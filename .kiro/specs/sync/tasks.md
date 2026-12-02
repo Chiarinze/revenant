@@ -6,28 +6,28 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
 
 ## Tasks
 
-- [ ] 1. Add the y-partyserver dependency to core and scaffold the sync folder
+- [x] 1. Add the y-partyserver dependency to core and scaffold the sync folder
   - Why this dependency: `y-partyserver` is the official Cloudflare client/server library for Yjs over Durable Objects. It gives us the WebSocket provider, reconnect with backoff, the Yjs sync protocol and custom-message support, so we do not write and maintain our own sync protocol. Only the client provider (`y-partyserver/provider`) is imported by core, and only from `connect.ts`. Record this reasoning in the `docs/` architecture notes or the commit message.
   - Add `y-partyserver` to `packages/core/package.json` by editing the file, then run `pnpm install` to update the lockfile.
   - Create `packages/core/src/sync/` with empty module stubs: `pending.ts`, `pending-store.ts`, `connect.ts`, `space-id.ts`.
   - Confirm `packages/core` still has no dependency on React or any app.
   - _Requirements: 1.1, 2.1_
 
-- [ ] 2. Implement `generateSpaceId`
-  - [ ] 2.1 Implement `generateSpaceId()` in `packages/core/src/sync/space-id.ts`
+- [x] 2. Implement `generateSpaceId`
+  - [x] 2.1 Implement `generateSpaceId()` in `packages/core/src/sync/space-id.ts`
     - Return 22 random URL-safe characters (`[A-Za-z0-9_-]`) using `crypto.getRandomValues`, with no modulo bias (rejection sampling or a 64-character alphabet with a 6-bit mask).
     - Export a shared `isValidSpaceId` helper (16–64 chars, `[A-Za-z0-9_-]`) for reuse by the server rules.
     - Export `generateSpaceId` from `packages/core/src/index.ts`.
     - _Requirements: 6.1_
 
-  - [ ] 2.2 Write unit tests for `generateSpaceId`
+  - [x] 2.2 Write unit tests for `generateSpaceId`
     - Test length 22, allowed characters only, and that many calls produce no duplicates.
     - Test `isValidSpaceId` accepts 16 and 64 characters and rejects 15, 65, and characters outside the set.
     - File: `packages/core/src/sync/space-id.test.ts`
     - _Requirements: 6.1_
 
-- [ ] 3. Implement the pending tracker (pure logic)
-  - [ ] 3.1 Implement `pending.ts`
+- [x] 3. Implement the pending tracker (pure logic)
+  - [x] 3.1 Implement `pending.ts`
     - Define `PendingEntry { clientId: number; clock: number }` and a `PendingTracker` holding a map `collection/recordId` → entries.
     - `markLocal(collection, recordId, clientId, clock)`: replace any older entry for the same record from the same client; keep entries from other clients.
     - `confirm(serverStateVector: Map<number, number>)`: remove a record only when, for every entry, `serverStateVector[clientId] >= clock`.
@@ -36,47 +36,47 @@ Implementation is in TypeScript (strict mode), matching the design. Work proceed
     - No network code and no React in this file.
     - _Requirements: 5.1, 5.2, 5.4_
 
-  - [ ] 3.2 Add a local-change listener helper
+  - [x] 3.2 Add a local-change listener helper
     - In `pending.ts`, implement `trackLocalChanges(doc, tracker, onChange)` using `doc.on('afterTransaction')`.
     - Record a change only when `transaction.local` is true and the origin is not the provider or another tab; read the clock from the doc's own state vector after the transaction.
     - Return an unsubscribe function.
     - Also ignore updates applied by y-indexeddb on load (they are not new local changes)
     - _Requirements: 5.1, 5.5, 2.4_
 
-  - [ ] 3.3 Write property test for pending clearing
+  - [x] 3.3 Write property test for pending clearing
     - **Property 2: Pending clears exactly when confirmed**
     - Generate random sequences of `markLocal` and `confirm` operations with fast-check; check against a simple reference model that a record is `synced` if and only if the state vector covers every pending clock for it.
     - **Validates: Requirements 5.1, 5.2, 5.4**
     - File: `packages/core/src/sync/pending.test.ts`
 
-  - [ ] 3.4 Write property test that remote changes never become pending
+  - [x] 3.4 Write property test that remote changes never become pending
     - **Property 3: Remote changes never become pending**
     - Generate random edits on a second doc, apply them to the tracked doc as updates with a provider origin and with a tab origin, and check `count()` stays 0 and no record is `local`. Also check that local edits on the tracked doc are still marked.
     - **Validates: Requirements 2.4, 5.5**
     - File: `packages/core/src/sync/pending.test.ts`
 
-  - [ ] 3.5 Write unit tests for the pending tracker
+  - [x] 3.5 Write unit tests for the pending tracker
     - Cover same-record same-client replacement, multi-client entries, partial coverage by the state vector, and extraction of record IDs from each key type (records, values, tallies, text).
     - _Requirements: 5.1, 5.2_
 
-- [ ] 4. Implement the pending store (persistence)
-  - [ ] 4.1 Implement `pending-store.ts`
+- [x] 4. Implement the pending store (persistence)
+  - [x] 4.1 Implement `pending-store.ts`
     - Persist the pending list in its own small IndexedDB database named `revenant-pending:${id}`, separate from the Yjs data.
     - API: `load(): Promise<Serialized>`, `save(serialized): Promise<void>`, `close()`. Debounce or coalesce writes.
     - If IndexedDB is unavailable or errors, fall back to an in-memory list and log a warning with `console.warn`.
     - _Requirements: 5.3_
 
-  - [ ] 4.2 Write property test that pending survives restart
+  - [x] 4.2 Write property test that pending survives restart
     - **Property 4: Pending survives restart**
     - Generate random pending lists, save them, close and reopen the store (using the fake IndexedDB from `test-setup.ts`), and check the restored list is identical. Then apply a confirmation covering every clock and check all records clear.
     - **Validates: Requirements 5.3**
     - File: `packages/core/src/sync/pending-store.test.ts`
 
-  - [ ] 4.3 Write unit tests for the pending store fallback
+  - [x] 4.3 Write unit tests for the pending store fallback
     - Simulate unavailable IndexedDB and check the in-memory fallback works and a warning is logged.
     - _Requirements: 5.3_
 
-- [ ] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise. Run `pnpm typecheck` and `pnpm test` in `packages/core`.
 
 - [ ] 6. Implement the connection wrapper
