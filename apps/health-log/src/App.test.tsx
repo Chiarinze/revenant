@@ -10,6 +10,9 @@ import { resetIndexedDb } from "./test-support/phones";
 
 // Nothing listens here, so the app is offline for the whole test.
 const offline = { teamOptions: { host: "127.0.0.1:1" } };
+// Opening a real space (IndexedDB, Yjs) is slow when the whole workspace tests in parallel.
+const FIND_MS = 10_000;
+const SLOW_TEST_MS = 30_000;
 
 beforeEach(() => {
   localStorage.clear();
@@ -29,7 +32,7 @@ describe("App", () => {
     setTeamId(generateSpaceId());
     setWorkerName("Ada");
     render(<App hash="" {...offline} />);
-    expect(await screen.findByRole("heading", { name: "Patients" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Patients" }, { timeout: FIND_MS })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toMatch(/Offline|Connecting/);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
@@ -43,7 +46,7 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Patients" })).toBeTruthy();
     // The status bar is on every screen.
     expect(screen.getByRole("status")).toBeTruthy();
-  });
+  }, SLOW_TEST_MS);
 
   it("starts a team and remembers it", async () => {
     render(<App hash="" {...offline} />);
@@ -51,17 +54,17 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("Team name"), { target: { value: "Kano visits" } });
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Ada" } });
     fireEvent.click(screen.getByRole("button", { name: "Create team" }));
-    expect(await screen.findByRole("heading", { name: "Patients" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Patients" }, { timeout: FIND_MS })).toBeTruthy();
     expect(localStorage.getItem("revenant:health-log:worker")).toBe("Ada");
-  });
+  }, SLOW_TEST_MS);
 
   it("joins the team in the launch link when the worker's name is known", async () => {
     const id = generateSpaceId();
     setWorkerName("Ada");
     render(<App hash={`#team=${id}`} {...offline} />);
-    expect(await screen.findByRole("heading", { name: "Patients" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Patients" }, { timeout: FIND_MS })).toBeTruthy();
     expect(localStorage.getItem("revenant:health-log:team")).toBe(id);
-  });
+  }, SLOW_TEST_MS);
 
   it("asks for a name when the launch link arrives on a new phone", async () => {
     const id = generateSpaceId();
@@ -81,11 +84,11 @@ describe("App", () => {
     setTeamId(generateSpaceId());
     setWorkerName("Ada");
     render(<App hash="" {...offline} />);
-    fireEvent.click(await screen.findByRole("button", { name: /Register new patient/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Register new patient/ }, { timeout: FIND_MS }));
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Amina Bello" } });
     fireEvent.change(screen.getByLabelText("Village or address"), { target: { value: "Gwale" } });
     fireEvent.click(screen.getByRole("button", { name: "Save patient" }));
-    expect(await screen.findByRole("heading", { name: "Amina Bello" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Amina Bello" }, { timeout: FIND_MS })).toBeTruthy();
     expect(screen.getByText("No known allergies recorded")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Record visit" }));
@@ -93,10 +96,10 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("Temperature (°C)"), { target: { value: "38.5" } });
     fireEvent.change(screen.getByLabelText("Reason for the visit"), { target: { value: "fever-malaria" } });
     fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
-    expect(await screen.findByText(/Pulse 72 bpm/)).toBeTruthy();
+    expect(await screen.findByText(/Pulse 72 bpm/, {}, { timeout: FIND_MS })).toBeTruthy();
     expect(screen.getByText(/Temperature 38.5 °C \(high\)/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.getByRole("list", { name: "Visit timeline" })).toBeTruthy();
-  });
+  }, SLOW_TEST_MS);
 });

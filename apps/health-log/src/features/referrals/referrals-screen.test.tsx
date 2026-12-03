@@ -21,7 +21,17 @@ function refer(team: Team, patientId: string, reason: string, urgency: "routine"
   if (!r.ok) throw new Error(r.error);
   return r.value;
 }
-const card = (name: string) => screen.getByRole("article", { name: `Referral for ${name}` });
+// A role query computes accessible names for every element, which is slow in jsdom
+// when the whole workspace runs in parallel. The aria-label lookup is the same check, cheaper.
+function card(name: string): HTMLElement {
+  const found = Array.from(document.querySelectorAll<HTMLElement>("article")).find(
+    (el) => el.getAttribute("aria-label") === `Referral for ${name}`,
+  );
+  if (!found) throw new Error(`No referral card for ${name}`);
+  return found;
+}
+// Opening a real space and rendering many times is slow under load.
+const SLOW_TEST_MS = 30_000;
 
 describe("ReferralsScreen", () => {
   it("shows an empty state", async () => {
@@ -47,7 +57,7 @@ describe("ReferralsScreen", () => {
       fireEvent.change(within(card("Dd Cancelled")).getByLabelText("Why is it cancelled?"), { target: { value: "Moved" } });
       fireEvent.click(within(card("Dd Cancelled")).getByRole("button", { name: "Confirm cancel" }));
       expect(team.collection("referrals").get(cancelled)?.cancelledBy).toBe("Ada");
-      const names = screen.getAllByRole("article").map((el) => el.getAttribute("aria-label"));
+      const names = Array.from(document.querySelectorAll("article")).map((el) => el.getAttribute("aria-label"));
       expect(names).toEqual([
         "Referral for Bb Urgent",
         "Referral for Aa Routine Old",
@@ -55,7 +65,7 @@ describe("ReferralsScreen", () => {
         "Referral for Dd Cancelled",
       ]);
     });
-  });
+  }, SLOW_TEST_MS);
 
   it("shows status chips, urgency, reason and sync badge", async () => {
     await withTeam((team) => {
@@ -116,7 +126,7 @@ describe("ReferralsScreen", () => {
       expect(within(card("Amina")).getByText("Cancelled")).toBeTruthy();
       expect(card("Amina").textContent).toContain("Patient recovered");
     });
-  });
+  }, SLOW_TEST_MS);
 
   it("opens the patient from a referral", async () => {
     await withTeam((team) => {

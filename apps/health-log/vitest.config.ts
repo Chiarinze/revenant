@@ -6,6 +6,7 @@ export default defineConfig({
     environment: "node",
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
+    testTimeout: 15000,
     include: ["src/**/*.test.{ts,tsx}", "pwa-config.test.ts", "build-config.test.ts"],
   },
 });
