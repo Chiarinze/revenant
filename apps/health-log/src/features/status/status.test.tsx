@@ -33,8 +33,8 @@ describe("StatusBar", () => {
 
 describe("NoTeamBar", () => {
   it("shows the message and no sync status", () => {
-    render(<NoTeamBar message="No team on this phone yet" />);
-    expect(screen.getByText("No team on this phone yet")).toBeTruthy();
+    render(<NoTeamBar message="No team on this device yet" />);
+    expect(screen.getByText("No team on this device yet")).toBeTruthy();
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByText("Offline")).toBeNull();
     expect(screen.queryByText(/waiting to sync/)).toBeNull();
@@ -42,20 +42,20 @@ describe("NoTeamBar", () => {
 });
 
 describe("setup and loading screens", () => {
-  it("show only 'No team on this phone yet' and no sync status", async () => {
+  it("show only 'No team on this device yet' and no sync status", async () => {
     localStorage.clear();
     render(<App hash="" />);
     expect(await screen.findByRole("button", { name: "Start a team" })).toBeTruthy();
-    expect(screen.getByText("No team on this phone yet")).toBeTruthy();
+    expect(screen.getByText("No team on this device yet")).toBeTruthy();
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByText(/waiting to sync/)).toBeNull();
   });
 });
 
 describe("SyncBadge", () => {
-  it("says 'on this phone only' for local records", () => {
+  it("says 'on this device only' for local records", () => {
     render(<SyncBadge status="local" />);
-    expect(screen.getByText("on this phone only")).toBeTruthy();
+    expect(screen.getByText("on this device only")).toBeTruthy();
   });
 
   it("says 'synced' for synced records", () => {

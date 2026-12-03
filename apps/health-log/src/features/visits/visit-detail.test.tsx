@@ -39,7 +39,7 @@ describe("VisitDetail", () => {
       expect(screen.getByRole("heading", { name: "Visit on 10 Jun 2026" })).toBeTruthy();
       expect(screen.getByText(/Amina Bello/)).toBeTruthy();
       expect(screen.getByText("Fever")).toBeTruthy();
-      expect(screen.getByText("on this phone only")).toBeTruthy();
+      expect(screen.getByText("on this device only")).toBeTruthy();
       expect(screen.getByText(/Temperature 38.5 °C/).getAttribute("data-abnormal")).toBe("true");
       expect(screen.getByText(/Pulse 72 bpm/).getAttribute("data-abnormal")).toBeNull();
     });

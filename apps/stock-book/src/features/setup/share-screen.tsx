@@ -25,10 +25,10 @@ export function ShareScreen({ spaceId, origin = window.location.origin }: ShareS
   return (
     <section className="flex flex-col gap-3 px-4 py-4" aria-labelledby="share-title">
       <h1 id="share-title" className="text-2xl font-bold">
-        Add another phone
+        Add another device
       </h1>
       <p className="text-base text-slate-700">
-        Open this link on the other phone to join this shop. Both phones then share the same
+        Open this link on the other device to join this shop. Both devices then share the same
         stock and sales.
       </p>
 
@@ -45,7 +45,7 @@ export function ShareScreen({ spaceId, origin = window.location.origin }: ShareS
       <div className="flex flex-col gap-1">
         <QrCode text={link} label="QR code that joins this shop" />
         <p className="text-center text-sm text-slate-700">
-          On the other phone, open the camera and point it at this code.
+          On the other device, open the camera and point it at this code.
         </p>
       </div>
 

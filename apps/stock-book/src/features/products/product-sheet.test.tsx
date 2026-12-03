@@ -44,6 +44,30 @@ describe("ProductSheet", () => {
   it("shows the sync status inside the sheet", () => {
     expect(screen.getByRole("status").textContent).toContain("Offline");
   });
+  it.each([
+    [390, true],
+    [767, true],
+    [768, false],
+    [1280, false],
+  ])("at %ipx wide, shows its own status bar: %s", (width, shown) => {
+    cleanup();
+    vi.stubGlobal("matchMedia", (query: string) => {
+      const min = /min-width:\s*(\d+)px/.exec(query);
+      return {
+        matches: min !== null && width >= Number(min[1]),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      };
+    });
+    try {
+      render(<ProductSheet space={phone.space} productId={id} onClose={onClose} onSold={onSold} />);
+      expect(screen.getByRole("dialog", { name: "Rice" })).toBeTruthy();
+      expect(screen.queryByRole("status") !== null).toBe(shown);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it("sells with the stepper and records the sale", () => {
     fireEvent.click(screen.getByRole("button", { name: "More" }));
@@ -97,7 +121,7 @@ describe("ProductSheet", () => {
     expect(button.className).toContain("amber");
     expect(
       screen.getByText(
-        "Another phone may have stock that hasn't synced yet. The sale will be kept and marked Check stock.",
+        "Another device may have stock that hasn't synced yet. The sale will be kept and marked Check stock.",
       ),
     ).toBeTruthy();
     // Nothing is recorded until the trader taps it.

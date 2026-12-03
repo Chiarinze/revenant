@@ -54,7 +54,7 @@ export function ReferralsScreen({ space, worker, onOpenPatient }: ReferralsScree
       {ordered.length === 0 ? (
         <p className="text-slate-700">No referrals yet. Refer a patient from their page or from a visit.</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid grid-cols-1 items-start gap-2 lg:grid-cols-2">
           {ordered.map((r) => (
             <li key={r.id}>
               <ReferralRow

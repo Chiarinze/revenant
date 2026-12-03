@@ -66,7 +66,7 @@ export interface VisitEdit extends Partial<Vitals> {
 
 const IN_ERROR = "This visit was entered in error and cannot be changed.";
 export const NOTES_CLASH =
-  "Another phone changed these notes at the same spot. Your text is still here. " +
+  "Another device changed these notes at the same spot. Your text is still here. " +
   "Copy it, close this visit, and edit the notes again.";
 
 function checkDate(date: string): Result<string> {

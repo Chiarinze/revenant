@@ -13,7 +13,7 @@ export function SyncBadge({ status }: { status: RecordSyncStatus }) {
         local ? "bg-amber-100 text-amber-900" : "bg-green-100 text-green-900"
       }`}
     >
-      {local ? "on this phone only" : "synced"}
+      {local ? "on this device only" : "synced"}
     </span>
   );
 }

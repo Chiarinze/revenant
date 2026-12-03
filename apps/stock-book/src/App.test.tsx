@@ -22,7 +22,7 @@ describe("App", () => {
   it("shows setup with no sync status when there is no shop", async () => {
     render(<App hash="" {...offline} />);
     expect(await screen.findByRole("button", { name: "Start a new shop" })).toBeTruthy();
-    expect(screen.getByText("No shop on this phone yet")).toBeTruthy();
+    expect(screen.getByText("No shop on this device yet")).toBeTruthy();
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.queryByText("Offline")).toBeNull();
     expect(screen.queryByText(/waiting to sync/)).toBeNull();
@@ -93,7 +93,7 @@ describe("App", () => {
 
     for (const [tab, heading] of [
       ["Sales", "Sales"],
-      ["Share", "Add another phone"],
+      ["Share", "Add another device"],
       ["Products", "Products"],
     ] as const) {
       fireEvent.click(screen.getByRole("button", { name: tab }));

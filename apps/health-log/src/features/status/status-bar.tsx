@@ -15,6 +15,8 @@ export interface StatusBarProps {
   status: SyncStatus;
   /** Records with changes the server has not confirmed. */
   pending: number;
+  /** "bar" is the strip across the top. "sidebar" sits at the bottom of the sidebar. */
+  variant?: "bar" | "sidebar";
 }
 
 /**
@@ -22,8 +24,21 @@ export interface StatusBarProps {
  * and the word is always shown with the coloured dot so colour is never the
  * only signal.
  */
-export function StatusBar({ status, pending }: StatusBarProps) {
+export function StatusBar({ status, pending, variant = "bar" }: StatusBarProps) {
   const look = LOOK[status];
+  if (variant === "sidebar") {
+    return (
+      <div role="status" aria-live="polite" className="flex flex-col gap-1">
+        <span className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <span aria-hidden="true" className={`h-3 w-3 rounded-full ${look.dot}`} />
+          {look.word}
+        </span>
+        <span className={`text-sm ${pending > 0 ? "font-semibold text-amber-800" : "text-slate-600"}`}>
+          {pending > 0 ? `${pending} waiting to sync` : "Nothing waiting to sync"}
+        </span>
+      </div>
+    );
+  }
   return (
     <header role="status" aria-live="polite" className={barClass}>
       <div className="flex min-h-8 items-center justify-between gap-3">
@@ -40,10 +55,14 @@ export function StatusBar({ status, pending }: StatusBarProps) {
 }
 
 /** The status bar for an open team. It updates as the team changes. */
-export function TeamStatusBar({ space }: { space: Team }) {
+export function TeamStatusBar({ space, variant }: { space: Team; variant?: "bar" | "sidebar" }) {
   const status = useSyncStatus(space);
   const pending = usePendingCount(space);
-  return <StatusBar status={status} pending={pending} />;
+  return variant === undefined ? (
+    <StatusBar status={status} pending={pending} />
+  ) : (
+    <StatusBar status={status} pending={pending} variant={variant} />
+  );
 }
 
 /**

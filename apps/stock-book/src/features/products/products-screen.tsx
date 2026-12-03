@@ -203,7 +203,7 @@ export function ProductsScreen({
           No products yet. Type a name above to add your first product.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
           {shown.map((product) => (
             <ProductRow
               key={product.id}

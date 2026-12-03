@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { InstallPrompt } from "./features/install/install-prompt";
+import { Package, QrCode, Receipt } from "lucide-react";
+import { AppLayout, useWideScreen, type AppTab } from "./features/layout/app-layout";
 import { ProductsScreen } from "./features/products/products-screen";
 import type { SoldSale } from "./features/products/product-sheet";
 import { undoSale } from "./features/sales/actions";
@@ -19,10 +21,10 @@ type Phase =
 
 type Tab = "products" | "sales" | "share";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "products", label: "Products" },
-  { id: "sales", label: "Sales" },
-  { id: "share", label: "Share" },
+const TABS: AppTab<Tab>[] = [
+  { id: "products", label: "Products", icon: Package },
+  { id: "sales", label: "Sales", icon: Receipt },
+  { id: "share", label: "Share", icon: QrCode },
 ];
 
 export interface AppProps {
@@ -68,7 +70,7 @@ export function App({ hash, shopOptions = {} }: AppProps) {
       })
       .catch(() => {
         if (!cancelled) {
-          setPhase({ name: "setup", error: "Could not open the saved shop on this phone." });
+          setPhase({ name: "setup", error: "Could not open the saved shop on this device." });
         }
       });
     return () => {
@@ -100,7 +102,7 @@ export function App({ hash, shopOptions = {} }: AppProps) {
   if (phase.name === "setup") {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-        <NoShopBar message="No shop on this phone yet" />
+        <NoShopBar message="No shop on this device yet" />
         <main className="flex-1">
           <SetupScreen onStart={start} onJoin={join} error={phase.error} />
         </main>
@@ -115,6 +117,7 @@ export function App({ hash, shopOptions = {} }: AppProps) {
 function ShopShell({ opened }: { opened: OpenedShop }) {
   const { space, spaceId } = opened;
   const [tab, setTab] = useState<Tab>("products");
+  const wide = useWideScreen();
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const nextToastId = useRef(1);
 
@@ -142,33 +145,28 @@ function ShopShell({ opened }: { opened: OpenedShop }) {
   );
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <ShopStatusBar space={space} />
-      <InstallPrompt space={space} />
-      <main className="flex-1 pb-24">
-        {tab === "products" && <ProductsScreen space={space} onSold={onSold} />}
-        {tab === "sales" && <SalesScreen space={space} />}
-        {tab === "share" && <ShareScreen spaceId={spaceId} />}
-      </main>
-      {toast !== null && <SaleToast toast={toast} onUndo={onUndo} onDismiss={dismissToast} />}
-      <nav
-        aria-label="Main"
-        className="fixed bottom-0 left-1/2 z-10 grid w-full max-w-md -translate-x-1/2 grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
-      >
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() => setTab(id)}
-            className={`min-h-16 text-base font-bold ${
-              tab === id ? "bg-green-50 text-green-800 underline underline-offset-4" : "text-slate-700"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-    </div>
+    <AppLayout
+      appName="Stock Book"
+      tabs={TABS}
+      active={tab}
+      onSelect={setTab}
+      topStatus={<ShopStatusBar space={space} />}
+      sidebarStatus={<ShopStatusBar space={space} variant="sidebar" />}
+      banner={<InstallPrompt space={space} />}
+      overlay={
+        toast !== null ? (
+          <SaleToast
+            toast={toast}
+            onUndo={onUndo}
+            onDismiss={dismissToast}
+            placement={wide ? "column" : "screen"}
+          />
+        ) : null
+      }
+    >
+      {tab === "products" && <ProductsScreen space={space} onSold={onSold} />}
+      {tab === "sales" && <SalesScreen space={space} />}
+      {tab === "share" && <ShareScreen spaceId={spaceId} />}
+    </AppLayout>
   );
 }

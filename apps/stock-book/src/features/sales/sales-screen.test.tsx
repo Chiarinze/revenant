@@ -55,7 +55,7 @@ describe("SalesScreen", () => {
     expect(screen.getByText("Rice")).toBeTruthy();
     // Once in the day's total, once on the sale's row.
     expect(screen.getAllByText("₦2,500")).toHaveLength(2);
-    expect(screen.getByText("on this phone")).toBeTruthy();
+    expect(screen.getByText("on this device")).toBeTruthy();
   });
 
   it("keeps showing sales of a deleted product", () => {

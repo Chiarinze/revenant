@@ -15,7 +15,7 @@ const primary =
 const secondary =
   "min-h-14 w-full rounded-xl border-2 border-green-700 bg-white px-4 text-lg font-bold text-green-800 active:bg-green-50 disabled:opacity-60";
 
-/** First screen when this phone has no shop: start a new one or join one. */
+/** First screen when this device has no shop: start a new one or join one. */
 export function SetupScreen({ onStart, onJoin, error }: SetupScreenProps) {
   const [joining, setJoining] = useState(error !== undefined);
   const [text, setText] = useState("");
@@ -28,7 +28,7 @@ export function SetupScreen({ onStart, onJoin, error }: SetupScreenProps) {
     try {
       await action();
     } catch {
-      setLocalError("Could not open the shop on this phone. Try again.");
+      setLocalError("Could not open the shop on this device. Try again.");
     } finally {
       setBusy(false);
     }
@@ -56,8 +56,9 @@ export function SetupScreen({ onStart, onJoin, error }: SetupScreenProps) {
         Stock Book
       </h1>
       <p className="text-base text-slate-700">
-        Keep your stock and sales on this phone. It works without internet and shares with your
-        other phones when the network returns.
+        A stock and sales book for a shop where several sales attendants record sales on their
+        own devices. It works without internet and shares between devices when the network
+        returns.
       </p>
 
       {message !== undefined && (

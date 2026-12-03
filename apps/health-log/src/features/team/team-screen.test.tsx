@@ -44,7 +44,7 @@ describe("TeamScreen", () => {
       setWorkerName("Ada");
       const onChange = vi.fn();
       render(<TeamScreen space={team} spaceId={generateSpaceId()} worker="Ada" onWorkerChange={onChange} origin={ORIGIN} />);
-      fireEvent.change(screen.getByLabelText("Your name on this phone"), { target: { value: " Bola " } });
+      fireEvent.change(screen.getByLabelText("Your name on this device"), { target: { value: " Bola " } });
       fireEvent.click(screen.getByRole("button", { name: "Save name" }));
       expect(onChange).toHaveBeenCalledWith("Bola");
       expect(getWorkerName()).toBe("Bola");
@@ -56,7 +56,7 @@ describe("TeamScreen", () => {
       setWorkerName("Ada");
       const onChange = vi.fn();
       render(<TeamScreen space={team} spaceId={generateSpaceId()} worker="Ada" onWorkerChange={onChange} origin={ORIGIN} />);
-      fireEvent.change(screen.getByLabelText("Your name on this phone"), { target: { value: "  " } });
+      fireEvent.change(screen.getByLabelText("Your name on this device"), { target: { value: "  " } });
       fireEvent.click(screen.getByRole("button", { name: "Save name" }));
       expect(screen.getByRole("alert").textContent).toContain("Enter your name");
       expect(onChange).not.toHaveBeenCalled();

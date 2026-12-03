@@ -138,9 +138,9 @@ describe("ProductsScreen", () => {
     expect(screen.queryByText("Check stock")).toBeNull();
   });
 
-  it("shows 'on this phone' on a row while offline", () => {
+  it("shows 'on this device' on a row while offline", () => {
     seed("Rice");
     render(<ProductsScreen space={phone.space} />);
-    expect(screen.getByText("on this phone")).toBeTruthy();
+    expect(screen.getByText("on this device")).toBeTruthy();
   });
 });

@@ -4,6 +4,7 @@ import type { Shop } from "../../space/open-shop";
 import { deleteProduct, editProduct, restock, sellProduct, type ProductEdit } from "../sales/actions";
 import { formatNaira, parseNaira, parseQuantity } from "../sales/money";
 import { formatQuantity } from "../sales/units";
+import { useWideScreen } from "../layout/app-layout";
 import { ShopStatusBar } from "../status/status-bar";
 
 const field = "w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base";
@@ -81,6 +82,7 @@ function Sheet({
   onClose: () => void;
   onSold: ProductSheetProps["onSold"];
 }) {
+  const wide = useWideScreen();
   const [sellQty, setSellQty] = useState("1");
   const [restockQty, setRestockQty] = useState("1");
   const [base, setBase] = useState<Form>(() => formFrom(product));
@@ -195,11 +197,14 @@ function Sheet({
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-black/40">
-      {/* The sheet covers the page, so it carries its own status bar. */}
-      <div className="mx-auto w-full max-w-md">
-        <ShopStatusBar space={space} />
-      </div>
-      {/* Tapping the dim area closes the sheet. Bottom sheet on phones, centred panel above 640px. */}
+      {/* On narrow screens the sheet covers the status bar, so it carries its own.
+          From 768px up the sidebar already shows the status. */}
+      {!wide && (
+        <div className="mx-auto w-full max-w-md">
+          <ShopStatusBar space={space} />
+        </div>
+      )}
+      {/* Tapping the dim area closes the sheet. Bottom sheet on narrow screens, centred panel above 640px. */}
       <div
         className="flex min-h-0 flex-1 flex-col justify-end sm:justify-center"
         onClick={(e) => {
@@ -260,7 +265,7 @@ function Sheet({
                 Sell anyway: only {formatQuantity(inStock, product.unit)} shown in stock
               </button>
               <p className="text-sm text-amber-900">
-                Another phone may have stock that hasn&apos;t synced yet. The sale will be kept and
+                Another device may have stock that hasn&apos;t synced yet. The sale will be kept and
                 marked Check stock.
               </p>
             </>

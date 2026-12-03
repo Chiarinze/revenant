@@ -52,7 +52,7 @@ export interface InstallPromptViewProps {
 }
 
 const STORAGE_WARNING =
-  "Storage may be cleared by this phone. Installing this app keeps your data safer on this phone.";
+  "Storage may be cleared by this device. Installing this app keeps your data safer on this device.";
 const IOS_STEPS = "Install: tap Share, then Add to Home Screen";
 const INSTALL_HINT = "Install this app to open it from your home screen.";
 

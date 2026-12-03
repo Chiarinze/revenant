@@ -17,7 +17,7 @@ Revenant is an open-source skeleton for building offline-first web apps. Data li
 4. Declared merge rules: developers declare how each field merges (counter, single value, collaborative text, add-only list), and the skeleton handles storage, sync and merging.
 
 ## Demo apps (separate folders, same skeleton)
-- Stock book (apps/stock-book): a market trader's stock and sales. Stock levels are counters that add up exactly across offline phones.
+- Stock book (apps/stock-book): stock and sales for a shop or supermarket where several sales attendants each record sales on their own device/register, all drawing from the same stock.
 - Health visit log (apps/health-log): community health workers record home visits, notes and follow-ups offline. The data is sensitive.
 
 ## Principles

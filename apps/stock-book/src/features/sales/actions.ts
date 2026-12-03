@@ -157,12 +157,12 @@ export function editProduct(space: Shop, id: string, edit: ProductEdit): Result<
   // the product untouched.
   let notesChange: TextChange | null = null;
   if (edit.notes !== undefined) {
-    // Replace only the part that changed. Text another phone edited elsewhere
+    // Replace only the part that changed. Text another device edited elsewhere
     // in the note is never deleted and retyped, so both edits survive.
     const rebased = rebaseChange(edit.notesBase ?? product.notes, edit.notes, product.notes);
     if (!rebased.ok) {
       return fail(
-        "Another phone changed these notes at the same spot. Your text is still here. " +
+        "Another device changed these notes at the same spot. Your text is still here. " +
           "Copy it, close this sheet, and edit the notes again.",
       );
     }

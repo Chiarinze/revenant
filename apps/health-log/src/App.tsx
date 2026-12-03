@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { FollowUpsScreen } from "./features/followups/followups-screen";
 import { InstallPrompt } from "./features/install/install-prompt";
+import { CalendarClock, QrCode, Send, Users } from "lucide-react";
+import { AppLayout, type AppTab } from "./features/layout/app-layout";
 import { PatientScreen } from "./features/patients/patient-screen";
 import { PatientsScreen } from "./features/patients/patients-screen";
 import { ReferralsScreen } from "./features/referrals/referrals-screen";
@@ -26,11 +28,11 @@ type Phase =
 
 type Tab = "patients" | "followups" | "referrals" | "team";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "patients", label: "Patients" },
-  { id: "followups", label: "Follow-ups" },
-  { id: "referrals", label: "Referrals" },
-  { id: "team", label: "Team" },
+const TABS: AppTab<Tab>[] = [
+  { id: "patients", label: "Patients", icon: Users },
+  { id: "followups", label: "Follow-ups", icon: CalendarClock },
+  { id: "referrals", label: "Referrals", icon: Send },
+  { id: "team", label: "Team", icon: QrCode },
 ];
 
 /** A screen opened from a list, on top of the current tab. */
@@ -84,7 +86,7 @@ export function App({ hash, teamOptions = {} }: AppProps) {
         );
       })
       .catch(() => {
-        if (!cancelled) setPhase({ name: "setup", error: "Could not open the saved team on this phone." });
+        if (!cancelled) setPhase({ name: "setup", error: "Could not open the saved team on this device." });
       });
     return () => {
       cancelled = true;
@@ -112,14 +114,14 @@ export function App({ hash, teamOptions = {} }: AppProps) {
   if (phase.name === "loading") {
     return (
       <div className={frame}>
-        <NoTeamBar message="No team on this phone yet" />
+        <NoTeamBar message="No team on this device yet" />
       </div>
     );
   }
   if (phase.name === "setup") {
     return (
       <div className={frame}>
-        <NoTeamBar message="No team on this phone yet" />
+        <NoTeamBar message="No team on this device yet" />
         <main className="flex-1">
           <SetupScreen onStart={start} onJoin={join} error={phase.error} joinText={phase.joinText} />
         </main>
@@ -144,10 +146,15 @@ function TeamShell({ opened }: { opened: OpenedTeam }) {
   }
 
   return (
-    <div className={frame}>
-      <TeamStatusBar space={space} />
-      <InstallPrompt space={space} />
-      <main className="flex-1 pb-24">
+    <AppLayout
+      appName="Health Log"
+      tabs={TABS}
+      active={sheet === null ? tab : null}
+      onSelect={goToTab}
+      topStatus={<TeamStatusBar space={space} />}
+      sidebarStatus={<TeamStatusBar space={space} variant="sidebar" />}
+      banner={<InstallPrompt space={space} />}
+    >
         {sheet?.name === "patient" ? (
           <PatientScreen
             space={space}
@@ -182,25 +189,6 @@ function TeamShell({ opened }: { opened: OpenedTeam }) {
             )}
           </>
         )}
-      </main>
-      <nav
-        aria-label="Main"
-        className="fixed bottom-0 left-1/2 z-10 grid w-full max-w-md -translate-x-1/2 grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]"
-      >
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={tab === id && sheet === null ? "page" : undefined}
-            onClick={() => goToTab(id)}
-            className={`min-h-16 text-sm font-bold ${
-              tab === id ? "bg-teal-50 text-teal-800 underline underline-offset-4" : "text-slate-700"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-    </div>
+    </AppLayout>
   );
 }

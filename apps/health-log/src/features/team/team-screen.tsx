@@ -9,15 +9,15 @@ import { QrCode } from "./qr-code";
 
 export const ABOUT_POINTS: readonly string[] = [
   "Anyone who has the join link can see everything in this team. There are no accounts.",
-  "The server keeps a copy of your data so other phones can get it. It is not encrypted.",
+  "The server keeps a copy of your data so other devices can get it. It is not encrypted.",
   "There is no analytics and there are no third-party trackers.",
-  "Your data stays on this phone and works without internet. It syncs when the network returns.",
+  "Your data stays on this device and works without internet. It syncs when the network returns.",
 ];
 
 export interface TeamScreenProps {
   space: Team;
   spaceId: string;
-  /** This phone's worker name. */
+  /** This device's worker name. */
   worker: string;
   onWorkerChange: (name: string) => void;
   /** Where the app is served. Defaults to this page's origin. */
@@ -73,7 +73,7 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
 
       <form onSubmit={saveName} className={`${card} flex flex-col gap-2`}>
         <label className="flex flex-col gap-1">
-          <span className="font-semibold">Your name on this phone</span>
+          <span className="font-semibold">Your name on this device</span>
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" className={textInput} />
         </label>
         <button type="submit" className={secondaryButton}>
@@ -89,14 +89,14 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
         )}
       </form>
 
-      <h2 className="text-xl font-bold">Add another phone</h2>
-      <p className="text-base text-slate-700">Open this link on the other phone to join this team.</p>
+      <h2 className="text-xl font-bold">Add another device</h2>
+      <p className="text-base text-slate-700">Open this link on the other device to join this team.</p>
       <label className="flex flex-col gap-1">
         <span className="text-sm font-semibold">Join link</span>
         <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className={textInput} />
       </label>
       <QrCode text={link} label="QR code that joins this team" />
-      <p className="text-center text-sm text-slate-700">On the other phone, open the camera and point it at this code.</p>
+      <p className="text-center text-sm text-slate-700">On the other device, open the camera and point it at this code.</p>
       <button type="button" onClick={() => void copy()} className={primaryButton}>
         Copy link
       </button>

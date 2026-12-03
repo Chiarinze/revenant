@@ -172,7 +172,7 @@ describe("PatientScreen timeline", () => {
       expect(rows[0]?.textContent).toContain("Facility visit");
       expect(rows[0]?.textContent).toContain("Fever or malaria");
       expect(rows[0]?.textContent).toContain("By Ada");
-      expect(rows[0]?.textContent).toContain("on this phone only");
+      expect(rows[0]?.textContent).toContain("on this device only");
       expect(rows[1]?.textContent).toContain("1 Jun 2026");
       expect(rows[1]?.textContent).toContain("Home visit");
     });

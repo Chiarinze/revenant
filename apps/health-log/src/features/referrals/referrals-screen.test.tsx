@@ -71,7 +71,7 @@ describe("ReferralsScreen", () => {
       expect(within(openCard).getByText("Open")).toBeTruthy();
       expect(within(openCard).getByText("Urgent")).toBeTruthy();
       expect(within(openCard).getByText("Fever for 3 days")).toBeTruthy();
-      expect(within(openCard).getByText("on this phone only")).toBeTruthy();
+      expect(within(openCard).getByText("on this device only")).toBeTruthy();
       expect(within(card("Musa")).getByText("Arrived")).toBeTruthy();
       expect(within(card("Musa")).queryByRole("button", { name: "Acknowledge" })).toBeNull();
       expect(team.collection("referrals").get(open)).toBeTruthy();

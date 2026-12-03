@@ -24,7 +24,7 @@ const secondary =
   "min-h-14 w-full rounded-xl border-2 border-teal-700 bg-white px-4 text-lg font-bold text-teal-800 active:bg-teal-50 disabled:opacity-60";
 const input = "w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base";
 
-/** First screen when this phone has no team: start a new team or join one. */
+/** First screen when this device has no team: start a new team or join one. */
 export function SetupScreen({ onStart, onJoin, error, joinText }: SetupScreenProps) {
   const [mode, setMode] = useState<"start" | "join" | null>(
     joinText !== undefined || error !== undefined ? "join" : null,
@@ -42,7 +42,7 @@ export function SetupScreen({ onStart, onJoin, error, joinText }: SetupScreenPro
       const result = await action();
       if (!result.ok) setLocalError(result.error);
     } catch {
-      setLocalError("Could not open the team on this phone. Try again.");
+      setLocalError("Could not open the team on this device. Try again.");
     } finally {
       setBusy(false);
     }
@@ -71,7 +71,7 @@ export function SetupScreen({ onStart, onJoin, error, joinText }: SetupScreenPro
         Health Log
       </h1>
       <p className="text-base text-slate-700">
-        Record home visits, allergies and follow-ups on this phone. It works without internet and
+        Record home visits, allergies and follow-ups on this device. It works without internet and
         shares with your team when the network returns.
       </p>
       <p className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-base font-semibold text-amber-900">

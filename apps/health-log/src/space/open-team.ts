@@ -109,7 +109,7 @@ export async function openSavedTeam(options: OpenTeamOptions = {}): Promise<Open
 export function changeWorkerName(name: string): Result<string> {
   const worker = cleanName(name, "your name");
   if (!worker.ok) return worker;
-  if (!setWorkerName(worker.value)) return fail("This phone would not save the name.");
+  if (!setWorkerName(worker.value)) return fail("This device would not save the name.");
   return worker;
 }
 

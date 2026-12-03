@@ -35,7 +35,7 @@ describe("PatientsScreen", () => {
       expect(row.textContent).toContain("Gwale");
       expect(row.textContent).toContain("about 30 years");
       expect(row.textContent).toContain("Allergy");
-      expect(row.textContent).toContain("on this phone only");
+      expect(row.textContent).toContain("on this device only");
       expect(row.textContent).not.toContain("possible duplicate");
     });
   });

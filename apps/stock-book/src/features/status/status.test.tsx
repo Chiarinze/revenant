@@ -34,17 +34,17 @@ describe("StatusBar", () => {
 
 describe("NoShopBar", () => {
   it("shows the message and no sync status", () => {
-    render(<NoShopBar message="No shop on this phone yet" />);
-    expect(screen.getByText("No shop on this phone yet")).toBeTruthy();
+    render(<NoShopBar message="No shop on this device yet" />);
+    expect(screen.getByText("No shop on this device yet")).toBeTruthy();
     expect(screen.queryByText("Offline")).toBeNull();
     expect(screen.queryByText(/waiting to sync/)).toBeNull();
   });
 });
 
 describe("SyncBadge", () => {
-  it("says 'on this phone' for local records", () => {
+  it("says 'on this device' for local records", () => {
     render(<SyncBadge status="local" />);
-    expect(screen.getByText("on this phone")).toBeTruthy();
+    expect(screen.getByText("on this device")).toBeTruthy();
   });
 
   it("says 'synced' for synced records", () => {

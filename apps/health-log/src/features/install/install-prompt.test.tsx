@@ -22,7 +22,7 @@ describe("InstallPromptView", () => {
   it("opens the full storage warning on tap and closes it again", () => {
     render(<InstallPromptView persisted={false} canInstall={false} onInstall={noop} onDismiss={noop} />);
     fireEvent.click(screen.getByRole("button", { expanded: false }));
-    expect(screen.getByText(/Storage may be cleared by this phone/)).toBeTruthy();
+    expect(screen.getByText(/Storage may be cleared by this device/)).toBeTruthy();
     expect(screen.getByText(/keeps your data safer/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { expanded: true }));
     expect(screen.queryByText(/Storage may be cleared/)).toBeNull();
@@ -74,7 +74,7 @@ describe("InstallPromptView", () => {
   it("on iOS still opens the storage details on tap when storage is not durable", () => {
     render(<InstallPromptView persisted={false} canInstall={false} iosHint onInstall={noop} onDismiss={noop} />);
     fireEvent.click(screen.getByRole("button", { expanded: false }));
-    expect(screen.getByText(/Storage may be cleared by this phone/)).toBeTruthy();
+    expect(screen.getByText(/Storage may be cleared by this device/)).toBeTruthy();
   });
 
   it("calls onDismiss from the close button", () => {

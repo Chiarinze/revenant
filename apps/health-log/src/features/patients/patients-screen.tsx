@@ -90,7 +90,7 @@ export function PatientsScreen({ space, worker, onOpenPatient }: PatientsScreenP
       ) : shown.length === 0 ? (
         <p className="text-slate-700">No patient matches this search.</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
           {shown.map((p) => {
             const hasAllergy = activeAllergies(allergies, p.id).length > 0;
             return (
