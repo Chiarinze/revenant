@@ -13,53 +13,53 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/heal
 
 ## Tasks
 
-- [ ] 1. Scaffold the app
-  - [ ] 1.1 Create the `apps/health-log` package
+- [x] 1. Scaffold the app
+  - [x] 1.1 Create the `apps/health-log` package
     - Add `package.json` (name `@revenant/health-log`, scripts `dev`, `build`, `typecheck`, `test`; dependency `@revenant/core: workspace:*`), listing the dependencies by editing `package.json` with the file-editing tools (same versions as `apps/stock-book/package.json`), then run `pnpm install --offline` (the packages are already in the local pnpm store from the stock book). If the offline install fails, stop and tell the user the exact command to run themselves; do not work around it. Add `tsconfig.json` extending `tsconfig.base.json` in strict mode, `vite.config.ts`, `vitest.config.ts` (jsdom or node per test needs, fake-indexeddb setup as in stock-book), `index.html`, `src/main.tsx`, `src/App.tsx` placeholder
     - Set up Tailwind CSS with mobile-first defaults (360 px wide, tap targets of at least 48 px)
     - Add `.env.example` with `VITE_SYNC_HOST` (code defaults to `revenant-sync.thearinze.workers.dev` when unset); no secrets in the repo
     - Add one smoke test so `pnpm test` runs
     - _Requirements: 2.4, 11.3_
 
-  - [ ] 1.2 Configure the PWA with `vite-plugin-pwa`
+  - [x] 1.2 Configure the PWA with `vite-plugin-pwa`
     - Reason: manifest and service worker generation for install and offline use (see Overview)
     - Add `pwa-config.ts` and wire it into `vite.config.ts`: name, short name, icons, theme colour, `display: standalone`, precache of the app shell
     - Add app icons (`icon.svg`, `icon-maskable.svg`) under `public/`
     - Add `pwa-config.test.ts` checking the manifest fields
     - _Requirements: 11.1, 11.2_
 
-- [ ] 2. Schema and pure logic
-  - [ ] 2.1 Declare the schema in `src/schema.ts`
+- [x] 2. Schema and pure logic
+  - [x] 2.1 Declare the schema in `src/schema.ts`
     - `team`, `patients`, `allergies`, `visits` and `referrals` exactly as in the design, using only the `@revenant/core` public API (`defineSchema`, `collection`, `value`, `text`); optional values stored as `null`; `visits.notes` as `text`; no counters
     - `team` uses the constant natural key `"team"`; the other collections have no natural key (random IDs)
     - Unit test that the schema defines all five collections and the field kinds
     - _Requirements: 3.2, 4.2, 5.2, 5.4, 7.1_
 
-  - [ ] 2.2 Implement vitals helpers in `src/features/visits/vitals.ts`
+  - [x] 2.2 Implement vitals helpers in `src/features/visits/vitals.ts`
     - `parseTenths(text)` by string parsing only (never floating-point multiplication), returning whole tenths or an error; `formatTenths(n)`
     - `validateVitals(v)` enforcing temperature 30.0–45.0 °C, systolic 50–260, diastolic 30–160, pulse 20–250, weight 0.5–300.0 kg, and diastolic lower than systolic, with a message naming the value to check
     - `abnormalVitals(v)` flagging temperature 38.0 or higher, systolic 140 or higher, diastolic 90 or higher, pulse above 100
     - Unit tests for boundaries (30.0 and 45.0 accepted, 29.9 and 45.1 refused; 38.0 highlighted, 37.9 not), bad input such as `"37.55"`, `"abc"` and empty
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-  - [ ] 2.3 Write property test for vitals
+  - [x] 2.3 Write property test for vitals
     - **Property 4: Vitals are exact**
     - `parseTenths(formatTenths(n)) === n` for every integer in range; decimal strings with one decimal place parse exactly; `validateVitals` accepts exactly the in-range readings with diastolic lower than systolic
     - **Validates: Requirements 6.2, 6.3**
 
-  - [ ] 2.4 Implement patient matching in `src/features/patients/match.ts`
+  - [x] 2.4 Implement patient matching in `src/features/patients/match.ts`
     - `patientMatchKey(fullName, village)` using core's `normalizeKey` for both parts; `findPossibleDuplicates(patients)` returning the IDs whose key is shared by two or more patients; `searchPatients(patients, query)` matching the normalised query as a substring of the normalised name or village
     - Also add age helpers in `src/features/patients/age.ts`: `estimatedBirthYear(ageYears, today)` and `formatAge(patient, today)` (shows "about N" when the age is estimated); `today` comes from `src/lib/today.ts` (created in task 2.6) and is passed in as a parameter
     - Unit tests for case, spacing, accents, empty query, and three-way duplicates
     - _Requirements: 3.3, 3.4, 3.5, 3.6_
 
-  - [ ] 2.5 Implement referral status and ordering in `src/features/referrals/`
+  - [x] 2.5 Implement referral status and ordering in `src/features/referrals/`
     - `status.ts`: `referralStatus(referral, visits)` with the order arrived, cancelled, acknowledged, open as in the design (visits entered in error do not count as arrival), and `statusRank`
     - `order.ts`: open and acknowledged first, urgent before routine, then `referredOn` ascending, then ID with plain `<`
     - Unit tests for each status, a cancelled referral that later arrives, an arrival visit marked in error, and ordering ties
     - _Requirements: 7.2, 7.5, 7.6_
 
-  - [ ] 2.6 Implement follow-ups due in `src/features/followups/due.ts`
+  - [x] 2.6 Implement follow-ups due in `src/features/followups/due.ts`
     - `followUpsDue(patients, visits, today)` per the design: latest visit not entered in error (latest `visitDate`, ties by visit ID with plain `<`), due when `followUpOn` is not null and `<= today`; returns `{ patientId, followUpOn, daysOverdue }` sorted by most overdue, then patient ID
     - Date arithmetic on `YYYY-MM-DD` strings without time zone or clock dependence (`today` is a parameter)
     - Create `src/lib/today.ts` exporting `today(now = new Date())`, which returns the phone's local calendar date as `YYYY-MM-DD` built from `getFullYear`, `getMonth` and `getDate`, never `toISOString()` (the UTC date is yesterday in Lagos between 00:00 and 01:00)
@@ -67,58 +67,58 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/heal
     - Unit tests for same-date ties, entered-in-error latest visit, a newer visit with no follow-up, and a newer visit with a follow-up of today
     - _Requirements: 9.2, 9.3, 9.4_
 
-  - [ ] 2.7 Write property test for follow-ups due
+  - [x] 2.7 Write property test for follow-ups due
     - **Property 5: Follow-ups due match the rule**
     - Random patients and visits (including entered-in-error and same-date visits) compared with a straightforward reference implementation; adding a newer visit without a follow-up date removes the patient
     - **Validates: Requirements 9.2, 9.4**
 
-  - [ ] 2.8 Implement timeline ordering in `src/features/timeline/order.ts`
+  - [x] 2.8 Implement timeline ordering in `src/features/timeline/order.ts`
     - Visits sorted by `visitDate` descending, then visit ID ascending with plain `<` (never `localeCompare`), and a helper to group visits by patient
     - Unit tests for same-date ordering and input-order independence
     - _Requirements: 8.1, 8.3_
 
-  - [ ] 2.9 Implement join-link helpers in `src/space/join-link.ts`
+  - [x] 2.9 Implement join-link helpers in `src/space/join-link.ts`
     - `buildJoinLink(origin, spaceId)` producing `#team=<id>` links and `parseJoinLink(urlOrText)` accepting a full link, a bare hash or a bare space ID, validating with core's `isValidSpaceId` and rejecting invalid input with a reason
     - Unit tests for valid, invalid and malformed links
     - _Requirements: 1.3, 1.4, 1.5_
 
-  - [ ] 2.10 Copy and adapt the text edit helper in `src/features/visits/text-edit.ts`
+  - [x] 2.10 Copy and adapt the text edit helper in `src/features/visits/text-edit.ts`
     - Port `changedMiddle` from `apps/stock-book/src/features/sales/text-edit.ts` so notes edits are sent to core as a minimal insert/delete, not a full replace
     - Port its unit tests
     - _Requirements: 5.4_
 
-- [ ] 3. Team and data plumbing, actions
-  - [ ] 3.1 Implement team storage and opening in `src/space/`
+- [x] 3. Team and data plumbing, actions
+  - [x] 3.1 Implement team storage and opening in `src/space/`
     - `team-store.ts`: remember the current space ID and this phone's worker name in localStorage (get, set, clear)
     - `open-team.ts`: call `openSpace` with the schema and `sync` options using `VITE_SYNC_HOST`; start a new team with `generateSpaceId` and write the `team` record name; join from a parsed link
     - Unit tests for the store, starting and joining (using core's in-memory test setup), and changing the worker name
     - _Requirements: 1.2, 1.4, 1.6, 1.7_
 
-  - [ ] 3.2 Implement the `useSpace` hook in `src/hooks/useSpace.ts`
+  - [x] 3.2 Implement the `useSpace` hook in `src/hooks/useSpace.ts`
     - Wrap `useSyncExternalStore(space.subscribe, space.getSnapshot)`; no React code in core
     - Typed selectors for patients, allergies, visits, referrals, space status, per-record sync status, pending count and `persisted`
     - Unit test with a rendered hook that re-renders on a local write
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [ ] 3.3 Add the multi-phone test helper in `src/test-support/phones.ts`
+  - [x] 3.3 Add the multi-phone test helper in `src/test-support/phones.ts`
     - Copy and adapt the stock-book helper: create two or three spaces joined through core's fake room (`packages/core/src/sync/fake-room.ts`, imported by relative path in tests only), go offline and online per phone, deliver updates in random order with duplicates, and read each phone's snapshot
     - A small self-test that two phones converge on a simple write
     - _Requirements: 4.2, 7.5_
 
-  - [ ] 3.4 Implement patient actions in `src/features/patients/actions.ts`
+  - [x] 3.4 Implement patient actions in `src/features/patients/actions.ts`
     - `registerPatient(team, input)` (full name and village required, sex, birth date or estimated age, optional phone; estimated age stores a birth year and sets `ageEstimated`; random ID; never merges on name) and `editPatient(team, id, patch)`
     - Return `Result<T>`; validate first, write nothing on failure; "This record no longer exists." for a missing patient
     - Unit tests for each validation message, estimated age, optional phone, and edit
     - _Requirements: 3.1, 3.2, 3.3, 3.7_
 
-  - [ ] 3.5 Implement allergy actions in `src/features/allergies/actions.ts`
+  - [x] 3.5 Implement allergy actions in `src/features/allergies/actions.ts`
     - `addAllergy(team, patientId, input)` (substance required; optional reaction and severity, default `unknown`) and `markAllergyInError(team, id, reason)` (reason required, refuses an allergy already in error, writes only the fact fields)
     - `editAllergy(team, id, patch)` corrects substance, reaction or severity (never fact fields); it refuses an allergy that is entered in error with a message and writes nothing
     - Add `activeAllergies(allergies, patientId)` returning those not entered in error, in a stable order
     - Unit tests for validation, entered in error, double marking, the active list, a correction, and the refusal to correct an allergy entered in error (nothing written)
     - _Requirements: 4.1, 4.3, 4.4_
 
-  - [ ] 3.6 Implement visit actions in `src/features/visits/actions.ts`
+  - [x] 3.6 Implement visit actions in `src/features/visits/actions.ts`
     - `recordVisit(team, input)` (patient, place and date required; worker name recorded; vitals validated with `validateVitals` and stored as whole numbers; optional follow-up date), `editVisit(team, id, patch, notesBase?)` using `changedMiddle` for notes and never including fact fields, and `markVisitInError(team, id, reason)`
     - A notes edit that clashes with another phone's change is refused with a message and writes no fields
     - `editVisit` refuses a visit that is entered in error, including notes edits, with a message and writes nothing
@@ -126,44 +126,44 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/heal
     - Unit tests for each validation message, correction, notes edit, refusal, entered in error, refusal to correct or edit notes of a visit entered in error (nothing written), and the default date using the local date (fixed time of 00:30 at UTC+1)
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.1, 6.2, 6.3, 9.1_
 
-  - [ ] 3.7 Implement referral actions in `src/features/referrals/actions.ts`
+  - [x] 3.7 Implement referral actions in `src/features/referrals/actions.ts`
     - `createReferral(team, input)`, `acknowledgeReferral(team, id, worker)`, `cancelReferral(team, id, reason)` (only an open referral, reason required) and `linkArrival(team, visitId, referralId)` (sets `visit.referralId`; refuses a home visit, a visit for a different patient, or a referral already arrived)
     - Fact fields are written only from `null` to a value
     - Unit tests for each action and each refusal message
     - _Requirements: 7.1, 7.3, 7.4, 7.6_
 
-- [ ] 4. Multi-phone property tests
-  - [ ] 4.1 Write integration property test for allergies
+- [x] 4. Multi-phone property tests
+  - [x] 4.1 Write integration property test for allergies
     - **Property 1: Allergies are never lost**
     - Two or three phones add random allergies to the same patient offline, then sync with random delivery order and duplicates; every phone shows exactly the union
     - **Validates: Requirements 4.2**
 
-  - [ ] 4.2 Write integration property test for referral status
+  - [x] 4.2 Write integration property test for referral status
     - **Property 2: Referral status never moves backwards and does not depend on sync order**
     - Random acknowledge, cancel and arrival-link actions across phones delivered in any order; all phones show the same status, and its rank is at least that of any phone's status before sync (no linked visit entered in error)
     - **Validates: Requirements 7.5, 7.6**
 
-  - [ ] 4.3 Write integration property test for entered in error
+  - [x] 4.3 Write integration property test for entered in error
     - **Property 3: Entered in error is one-way**
     - Mark a visit or allergy in error on one phone while other phones make concurrent corrections; after sync the record is in error everywhere and its correction fields hold one value on every phone
     - **Validates: Requirements 4.3, 5.5**
 
-  - [ ] 4.4 Write integration property test for same-name patients
+  - [x] 4.4 Write integration property test for same-name patients
     - **Property 6: Patients with the same name are never merged**
     - Two phones register patients with the same normalised name and village offline; after sync there is one record per registration, and each is flagged as a possible duplicate on every phone
     - **Validates: Requirements 3.2, 3.5**
 
-  - [ ] 4.5 Write integration property test for timelines
+  - [x] 4.5 Write integration property test for timelines
     - **Property 7: Every phone shows the same timeline**
     - Random visits created on several phones and delivered in any order; each patient's ordered timeline is identical on every phone
     - **Validates: Requirements 8.3**
 
-  - [ ] 4.6 Write integration property test for concurrent notes
+  - [x] 4.6 Write integration property test for concurrent notes
     - **Property 8: Concurrent note edits both survive**
     - Two phones edit different parts of the same visit's notes offline through `editVisit`; after sync both edits are present on both phones
     - **Validates: Requirements 5.4**
 
-- [ ] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Screens
