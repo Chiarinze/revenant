@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { editVisit, markVisitInError, NOTES_CLASH, recordVisit } from "./actions";
 import { registerPatient } from "../patients/actions";
+import { parseWhole } from "./vitals";
 import { createRoom, openPhone, resetIndexedDb, type Phone } from "../../test-support/phones";
 
 let closeRoom: () => Promise<void>;
@@ -29,6 +30,22 @@ function record(extra: Record<string, unknown> = {}) {
   return r.value;
 }
 
+describe("recordVisit with typed vitals", () => {
+  function whole(text: string): number {
+    const r = parseWhole(text);
+    if (!r.ok) throw new Error(r.error);
+    return r.value;
+  }
+  it("stores pulse '72' as 72 and systolic '120' as 120", () => {
+    const id = record({ pulse: whole("72"), systolic: whole("120"), diastolic: whole("80") });
+    expect(visits().get(id)).toMatchObject({ pulse: 72, systolic: 120, diastolic: 80 });
+  });
+  it("refuses pulse '72.5' before anything is written", () => {
+    const before = visits().all().length;
+    expect(parseWhole("72.5").ok).toBe(false);
+    expect(visits().all().length).toBe(before);
+  });
+});
 describe("recordVisit", () => {
   it("records every field, vitals as whole numbers, and the worker", () => {
     const id = record({

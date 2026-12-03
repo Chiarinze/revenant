@@ -166,42 +166,42 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/heal
 - [x] 5. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Screens
-  - [ ] 6.1 Build the setup screen in `src/features/setup/`
+- [x] 6. Screens
+  - [x] 6.1 Build the setup screen in `src/features/setup/`
     - "Start a team" (team name and your name) and "Join a team" (paste a link or `#team=<id>`, then your name); open the saved team immediately on launch, offline included; handle `#team=<id>` on load
     - Show the "Demo only: do not enter real patient information" notice and a clear message for an invalid join link, keeping the start and join options
     - Component tests for each path
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 2.1_
 
-  - [ ] 6.2 Build the status bar and sync badge in `src/features/status/`
+  - [x] 6.2 Build the status bar and sync badge in `src/features/status/`
     - Copy the stock book's current status bar and sync badge from `apps/stock-book/src/features/status/` and adapt only imports and names (status dot and word: offline, connecting, syncing, synced; "N waiting to sync"; `SyncBadge` "on this phone only" or "synced" reused by rows)
     - No sync status on the setup and loading screens: they show only "No team on this phone yet"
     - No storage warning in the status bar; the storage warning lives in the install line (task 7.2)
     - Component tests for each status, the pending count, and that the setup and loading screens show no sync status
     - _Requirements: 10.1, 10.2, 10.3_
 
-  - [ ] 6.3 Build the patients screen and registration in `src/features/patients/`
+  - [x] 6.3 Build the patients screen and registration in `src/features/patients/`
     - Search box that doubles as "register new patient" (name, village, sex, birth date or estimated age, phone); while a typed name and village match an existing patient, show "A patient with this name and village already exists" and offer to open it
     - Rows show name, village, age, allergy flag, "possible duplicate" badge and sync badge; tap targets of at least 48 px
     - Component tests for search ignoring case and accents, the duplicate warning, and the duplicate badge
     - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.6, 10.3, 11.3_
 
-  - [ ] 6.4 Build the follow-ups screen in `src/features/followups/`
+  - [x] 6.4 Build the follow-ups screen in `src/features/followups/`
     - List from `followUpsDue` with patient name, village and days overdue; tapping opens the patient; empty state; `today` comes from `src/lib/today.ts`
     - Component tests with sample visits, including a patient who drops off after a newer visit
     - _Requirements: 9.2, 9.3, 9.4_
 
-  - [ ] 6.5 Build the referrals screen in `src/features/referrals/`
+  - [x] 6.5 Build the referrals screen in `src/features/referrals/`
     - List in the order from `order.ts` with status chips (Open, Acknowledged, Arrived, Cancelled), urgency, patient and reason, sync badge; Acknowledge button and Cancel with a required reason
     - Component tests for ordering, status chips, acknowledge and cancel
     - _Requirements: 7.2, 7.3, 7.5, 7.6, 10.3_
 
-  - [ ] 6.6 Build the team screen in `src/features/team/`
+  - [x] 6.6 Build the team screen in `src/features/team/`
     - Join link, QR code (copy `qr-code.tsx` from stock-book and add `qrcode` per the Overview), copy button, editable worker name, the "Demo only" notice in the header, and an "About this demo" screen (anyone with the link can join, no accounts, server data not encrypted, no analytics)
     - Component tests for link content, name change, and the warning and about text
     - _Requirements: 1.3, 1.7, 2.1, 2.2, 2.4_
 
-  - [ ] 6.7 Build the patient screen and allergies in `src/features/patients/` and `src/features/allergies/`
+  - [x] 6.7 Build the patient screen and allergies in `src/features/patients/` and `src/features/allergies/`
     - Patient screen: editable details, active allergies at the top (or "No known allergies recorded"), open referrals, then the timeline from `timeline/order.ts`, with actions Record visit, Add allergy and Refer to facility
     - Allergy list and add form (substance, reaction, severity); entered-in-error allergies shown struck through with the reason and an "Entered in error" action requiring a reason
     - Timeline rows show place, date, reason, worker name, abnormal vitals highlighted, entered-in-error visits struck through, and a sync badge
@@ -209,13 +209,13 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/heal
     - Component tests for allergy display, adding, correcting and marking in error, read-only display of an allergy and a visit entered in error (no edit controls), and timeline contents and order
     - _Requirements: 3.7, 4.1, 4.3, 4.4, 5.5, 6.4, 8.1, 8.2, 8.3, 10.3_
 
-  - [ ] 6.8 Build the visit form in `src/features/visits/`
+  - [x] 6.8 Build the visit form in `src/features/visits/`
     - Large home/facility toggle, date (default today from `today()` in `src/lib/today.ts`, never `toISOString()`), reason, complaint, findings, vitals with inline range errors and abnormal highlights, diagnosis, treatment and medicines given, notes, follow-up date, and a "Refer to facility" shortcut that creates a referral with reason and urgency
     - Show the patient's active allergies at the top; for a facility visit of a patient with an open referral, offer "This visit is the arrival for the referral from <date>" and call `linkArrival`
     - Component tests for vitals errors and highlights, the allergy banner, defaults, referral shortcut and arrival link
     - _Requirements: 4.4, 5.1, 5.2, 5.3, 6.3, 6.4, 7.1, 7.4, 9.1_
 
-  - [ ] 6.9 Build the visit detail in `src/features/visits/`
+  - [x] 6.9 Build the visit detail in `src/features/visits/`
     - All fields, sync badge, abnormal vitals highlighted, notes editing through `editVisit` with the base text, correction of other fields, "Mark entered in error" with a required reason, and "Create referral"
     - Show the refusal message and keep the typed text when a notes edit clashes
     - A visit entered in error is shown read-only: no field editing, no notes editing, no "Mark entered in error" and no "Create referral" controls
@@ -223,32 +223,32 @@ Every task is done only when `pnpm typecheck` and `pnpm test` pass in `apps/heal
     - Also test that the visit form's default date is the local date at 00:30 UTC+1 (task 6.8)
     - _Requirements: 5.4, 5.5, 6.4, 7.1, 10.3_
 
-  - [ ] 6.10 Implement demo data in `src/features/team/demo-data.ts`
+  - [x] 6.10 Implement demo data in `src/features/team/demo-data.ts`
     - `loadDemoData(team, worker)` using the normal actions: clearly fictional patients ("Demo: Amina Bello", "Demo Village A"), home and facility visits with vitals (one abnormal temperature), two allergies on one patient, one open urgent referral, one arrived referral and one overdue follow-up
     - Demo data dates are relative to today (from `src/lib/today.ts`, for example visits 10 days ago and follow-up 3 days ago), so the overdue follow-up is always overdue
     - Add the "Load demo patients" button to the team screen, shown only while the team has no patients
     - Tests that the loader creates the expected records, that the button is not offered once patients exist, and that the overdue follow-up is overdue for several different fixed "today" values
     - _Requirements: 2.3_
 
-- [ ] 7. Wiring, install line and offline
-  - [ ] 7.1 Wire the app shell in `src/App.tsx`
+- [x] 7. Wiring, install line and offline
+  - [x] 7.1 Wire the app shell in `src/App.tsx`
     - Bottom tabs Patients, Follow-ups, Referrals and Team with simple state (no router dependency); status bar on every screen; sheets capped at `max-w-md` and centred on wide screens; patient and visit screens opened from the lists
     - Component test that the shell opens an existing team without network and that all tabs render
     - _Requirements: 1.6, 10.1, 11.1, 11.3_
 
-  - [ ] 7.2 Implement the install line in `src/features/install/`
+  - [x] 7.2 Implement the install line in `src/features/install/`
     - Copy the stock book's current compact install line from `apps/stock-book/src/features/install/` exactly, adapting only imports and names: "Storage not protected" while `space.persisted` is false, otherwise "Install for quick access"; on iOS "tap Share, then Add to Home Screen"; dismissal remembered (dismiss store); details shown on tap. Do not call `navigator.storage.persist` again
     - Mount it on every screen of an open team
     - Component tests for each message, the iOS line, dismissal being remembered, and details on tap
     - _Requirements: 10.4, 11.2_
 
-  - [ ] 7.3 Verify the production build and add the deploy script
+  - [x] 7.3 Verify the production build and add the deploy script
     - Add a test that reads the build config and checks the manifest and service worker are produced
     - Add a `deploy` script: `wrangler pages deploy dist --project-name revenant-health-log`
     - Stop before any deploy: do not run wrangler or deploy. The user runs `pnpm --filter @revenant/health-log run deploy` themselves
     - _Requirements: 11.1, 11.2_
 
-- [ ] 8. Final checkpoint - Ensure all tests pass
+- [x] 8. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -35,6 +35,17 @@ export function parseTenths(text: string): Result<number> {
   return ok(Number(whole) * 10 + Number(tenth));
 }
 
+/**
+ * Reads systolic, diastolic and pulse text such as "72" as the whole number 72.
+ * Digits only: decimals, signs, exponents and spaces inside the number are refused.
+ * Use this for those three fields, never `parseTenths`.
+ */
+export function parseWhole(text: string): Result<number> {
+  const trimmed = text.trim();
+  if (trimmed === "") return fail("Enter a number.");
+  if (!/^\d{1,6}$/.test(trimmed)) return fail("Use whole numbers only, with no decimal point, for example 72.");
+  return ok(Number(trimmed));
+}
 /** 375 becomes "37.5", 300 becomes "30.0". */
 export function formatTenths(tenths: number): string {
   const whole = Math.floor(tenths / 10);

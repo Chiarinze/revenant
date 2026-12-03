@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { abnormalVitals, EMPTY_VITALS, formatTenths, parseTenths, validateVitals } from "./vitals";
+import { abnormalVitals, EMPTY_VITALS, formatTenths, parseTenths, parseWhole, validateVitals } from "./vitals";
 
 const v = (patch: Partial<typeof EMPTY_VITALS>) => ({ ...EMPTY_VITALS, ...patch });
 
@@ -27,6 +27,22 @@ describe("parseTenths", () => {
   it("gives a message when it refuses", () => {
     const r = parseTenths("37.55");
     if (!r.ok) expect(r.error.length).toBeGreaterThan(0);
+  });
+});
+
+describe("parseWhole", () => {
+  it("reads pulse 72 as 72 and systolic 120 as 120", () => {
+    expect(parseWhole("72")).toEqual({ ok: true, value: 72 });
+    expect(parseWhole("120")).toEqual({ ok: true, value: 120 });
+    expect(parseWhole(" 80 ")).toEqual({ ok: true, value: 80 });
+  });
+  it("refuses a decimal pulse such as 72.5, and other non-digit input", () => {
+    const r = parseWhole("72.5");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.length).toBeGreaterThan(0);
+    for (const bad of ["72.", "7 2", "-72", "1e2", "abc", "", "  ", "72,5"]) {
+      expect(parseWhole(bad).ok).toBe(false);
+    }
   });
 });
 
