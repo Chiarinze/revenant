@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { usePersisted } from "../../hooks/useSpace";
 import type { Shop } from "../../space/open-shop";
+import { DisclosureToggle } from "../ui/disclosure";
 import { dismissNotice, isNoticeDismissed } from "./dismiss-store";
 import { needsIosInstallHint } from "./ios";
 
@@ -69,6 +70,7 @@ export function InstallPromptView({
   iosHint = false,
 }: InstallPromptViewProps) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   if (persisted && !canInstall && !iosHint) return null;
   const summary = iosHint
     ? IOS_STEPS
@@ -82,15 +84,14 @@ export function InstallPromptView({
       className="border-b border-amber-200 bg-amber-50 px-3"
     >
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-          className="min-h-12 flex-1 text-left text-sm font-semibold text-amber-900"
+        <DisclosureToggle
+          open={open}
+          panelId={panelId}
+          onToggle={() => setOpen((o) => !o)}
+          className="flex min-h-12 flex-1 items-center justify-between gap-2 text-left text-sm font-semibold text-amber-900"
         >
           {summary}
-          <span className="ml-1 font-normal underline">{open ? "Hide" : "Details"}</span>
-        </button>
+        </DisclosureToggle>
         {canInstall && !iosHint && (
           <button
             type="button"
@@ -109,7 +110,9 @@ export function InstallPromptView({
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      {open && <p className="pb-2 text-sm text-amber-900">{details}</p>}
+      <div id={panelId} hidden={!open}>
+        {open && <p className="pb-2 text-sm text-amber-900">{details}</p>}
+      </div>
     </aside>
   );
 }

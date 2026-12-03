@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { LogIn, Plus } from "lucide-react";
 import type { Result } from "../../lib/result";
 import { parseJoinLink, type ParsedJoinLink } from "../../space/join-link";
 import { currentWorkerName } from "../../space/open-team";
@@ -19,9 +20,9 @@ export interface SetupScreenProps {
 export const DEMO_NOTICE = "Demo only: do not enter real patient information.";
 
 const primary =
-  "min-h-14 w-full rounded-xl bg-teal-700 px-4 text-lg font-bold text-white active:bg-teal-800 disabled:opacity-60";
+  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-lg font-bold text-white active:bg-teal-800 disabled:opacity-60";
 const secondary =
-  "min-h-14 w-full rounded-xl border-2 border-teal-700 bg-white px-4 text-lg font-bold text-teal-800 active:bg-teal-50 disabled:opacity-60";
+  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-4 text-lg font-bold text-teal-800 active:bg-teal-50 disabled:opacity-60";
 const input = "w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base";
 
 /** First screen when this device has no team: start a new team or join one. */
@@ -107,11 +108,13 @@ export function SetupScreen({ onStart, onJoin, error, joinText }: SetupScreenPro
             />
           </label>
           <button type="submit" className={primary} disabled={busy}>
+            <Plus aria-hidden="true" size={22} />
             Create team
           </button>
         </form>
       ) : (
         <button type="button" className={primary} onClick={() => setMode("start")}>
+          <Plus aria-hidden="true" size={22} />
           Start a team
         </button>
       )}
@@ -142,11 +145,13 @@ export function SetupScreen({ onStart, onJoin, error, joinText }: SetupScreenPro
             />
           </label>
           <button type="submit" className={secondary} disabled={busy}>
+            <LogIn aria-hidden="true" size={22} />
             Join this team
           </button>
         </form>
       ) : (
         <button type="button" className={secondary} onClick={() => setMode("join")}>
+          <LogIn aria-hidden="true" size={22} />
           Join a team
         </button>
       )}

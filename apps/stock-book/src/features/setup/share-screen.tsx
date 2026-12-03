@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Copy } from "lucide-react";
 import { buildJoinLink } from "../../space/join-link";
 import { QrCode } from "./qr-code";
 
@@ -52,8 +53,9 @@ export function ShareScreen({ spaceId, origin = window.location.origin }: ShareS
       <button
         type="button"
         onClick={() => void copy()}
-        className="min-h-14 w-full rounded-xl bg-green-700 px-4 text-lg font-bold text-white active:bg-green-800"
+        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 text-lg font-bold text-white active:bg-green-800"
       >
+        <Copy aria-hidden="true" size={22} />
         Copy link
       </button>
       <p aria-live="polite" className="min-h-6 font-semibold text-green-800">

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Check, PackagePlus, ShoppingCart, Trash2 } from "lucide-react";
 import { useProducts, type Product } from "../../hooks/useSpace";
 import type { Shop } from "../../space/open-shop";
 import { deleteProduct, editProduct, restock, sellProduct, type ProductEdit } from "../sales/actions";
@@ -6,11 +7,12 @@ import { formatNaira, parseNaira, parseQuantity } from "../sales/money";
 import { formatQuantity } from "../sales/units";
 import { useWideScreen } from "../layout/app-layout";
 import { ShopStatusBar } from "../status/status-bar";
+import { CloseButton } from "../ui/close-button";
 
 const field = "w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base";
 const label = "text-sm font-semibold text-slate-800";
 const action =
-  "min-h-14 rounded-xl bg-green-700 px-4 text-lg font-bold text-white active:bg-green-800";
+  "inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-green-700 px-4 text-lg font-bold text-white active:bg-green-800";
 const stepper =
   "min-h-14 min-w-14 rounded-xl border-2 border-slate-300 bg-white text-2xl font-bold active:bg-slate-100";
 
@@ -225,13 +227,7 @@ function Sheet({
               {formatNaira(product.priceKobo)} each
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border-2 border-slate-300 px-4 font-semibold"
-          >
-            Close
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <p aria-live="polite" className="mt-2 min-h-6 font-semibold text-green-800">
@@ -259,9 +255,10 @@ function Sheet({
             <>
               <button
                 type="button"
-                className="min-h-14 w-full rounded-xl border-2 border-amber-700 bg-amber-400 px-4 py-2 text-base font-bold leading-tight text-slate-900 active:bg-amber-500"
+                className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-amber-700 bg-amber-400 px-4 py-2 text-base font-bold leading-tight text-slate-900 active:bg-amber-500"
                 onClick={sell}
               >
+                <ShoppingCart aria-hidden="true" size={20} className="shrink-0" />
                 Sell anyway: only {formatQuantity(inStock, product.unit)} shown in stock
               </button>
               <p className="text-sm text-amber-900">
@@ -271,6 +268,7 @@ function Sheet({
             </>
           ) : (
             <button type="button" className={`${action} w-full`} onClick={sell}>
+              <ShoppingCart aria-hidden="true" size={22} className="shrink-0" />
               {sellParsed.ok
                 ? `Sell ${sellParsed.value} for ${formatNaira(sellParsed.value * product.priceKobo)}`
                 : "Sell"}
@@ -294,6 +292,7 @@ function Sheet({
               className={`${field} text-center text-xl`}
             />
             <button type="button" className={`${action} shrink-0`} onClick={addStock}>
+              <PackagePlus aria-hidden="true" size={22} className="shrink-0" />
               Add stock
             </button>
           </div>
@@ -347,6 +346,7 @@ function Sheet({
             </p>
           )}
           <button type="button" className={`${action} w-full`} onClick={save}>
+            <Check aria-hidden="true" size={22} className="shrink-0" />
             Save changes
           </button>
         </section>
@@ -378,8 +378,9 @@ function Sheet({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="min-h-14 w-full rounded-xl border-2 border-red-700 font-bold text-red-800"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-red-700 font-bold text-red-800"
             >
+              <Trash2 aria-hidden="true" size={22} className="shrink-0" />
               Delete product
             </button>
           )}

@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { Check, Send } from "lucide-react";
 import { useAllergies, useReferrals, useVisits } from "../../hooks/useSpace";
 import { formatDate } from "../../lib/format-date";
 import { today } from "../../lib/today";
@@ -145,6 +146,7 @@ export function VisitForm({ space, worker, patientId, onDone, onCancel, day }: V
 
       {!referring ? (
         <button type="button" className={secondaryButton} onClick={() => setReferring(true)}>
+          <Send aria-hidden="true" size={20} />
           Refer to facility
         </button>
       ) : (
@@ -172,6 +174,7 @@ export function VisitForm({ space, worker, patientId, onDone, onCancel, day }: V
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save visit
       </button>
       <button type="button" className={secondaryButton} onClick={onCancel}>

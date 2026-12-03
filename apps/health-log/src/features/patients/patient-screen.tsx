@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { Check, Pencil, Plus, Send, Stethoscope } from "lucide-react";
 import { useAllergies, usePatients, useReferrals, useVisits, type Patient } from "../../hooks/useSpace";
 import { formatDate } from "../../lib/format-date";
 import { today } from "../../lib/today";
@@ -11,6 +12,8 @@ import { StatusChip } from "../referrals/referrals-screen";
 import { referralStatus } from "../referrals/status";
 import { RecordSyncBadge } from "../status/sync-badge";
 import { Timeline } from "../timeline/timeline";
+import { BackButton } from "../ui/back-button";
+import { Disclosure } from "../ui/disclosure";
 import { card, errorBox, primaryButton, secondaryButton, textInput } from "../ui/styles";
 import { editPatient, type Sex } from "./actions";
 import { formatAge } from "./age";
@@ -34,7 +37,6 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
   const visits = useVisits(space);
   const allergies = useAllergies(space);
   const [panel, setPanel] = useState<Panel>(null);
-  const [managing, setManaging] = useState(false);
   const active = useMemo(() => activeAllergies(allergies, patientId), [allergies, patientId]);
   const patient = patients.find((p) => p.id === patientId);
   const duplicate = useMemo(() => findPossibleDuplicates(patients).has(patientId), [patients, patientId]);
@@ -50,9 +52,7 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
   if (patient === undefined) {
     return (
       <section className="flex flex-col gap-3 px-4 py-4">
-        <button type="button" className={secondaryButton} onClick={onBack}>
-          Back
-        </button>
+        <BackButton onClick={onBack} />
         <p className={errorBox}>This record no longer exists.</p>
       </section>
     );
@@ -60,9 +60,7 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
 
   return (
     <section className="flex flex-col gap-3 px-4 py-4" aria-labelledby="patient-title">
-      <button type="button" className={`${secondaryButton} self-start`} onClick={onBack}>
-        Back
-      </button>
+      <BackButton onClick={onBack} />
       <h1 id="patient-title" className="text-2xl font-bold">
         {patient.fullName}
       </h1>
@@ -82,27 +80,25 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
       </div>
 
       <AllergyBanner allergies={active} />
-      <button
-        type="button"
-        aria-expanded={managing}
-        className={`${secondaryButton} self-start`}
-        onClick={() => setManaging((m) => !m)}
-      >
-        Manage allergies
-      </button>
-      {managing && <AllergyList space={space} worker={worker} patientId={patientId} />}
+      <Disclosure label="Manage allergies">
+        <AllergyList space={space} worker={worker} patientId={patientId} />
+      </Disclosure>
 
       <div className="grid grid-cols-1 gap-2">
         <button type="button" className={primaryButton} onClick={onRecordVisit}>
+          <Stethoscope aria-hidden="true" size={22} />
           Record visit
         </button>
         <button type="button" className={secondaryButton} onClick={() => setPanel("allergy")}>
+          <Plus aria-hidden="true" size={20} />
           Add allergy
         </button>
         <button type="button" className={secondaryButton} onClick={() => setPanel("referral")}>
+          <Send aria-hidden="true" size={20} />
           Refer to facility
         </button>
         <button type="button" className={secondaryButton} onClick={() => setPanel("edit")}>
+          <Pencil aria-hidden="true" size={20} />
           Edit details
         </button>
       </div>
@@ -205,6 +201,7 @@ function EditDetails({ space, patient, onDone }: { space: Team; patient: Patient
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save details
       </button>
       <button type="button" className={secondaryButton} onClick={onDone}>

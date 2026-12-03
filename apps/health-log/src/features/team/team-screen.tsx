@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { Check, Copy } from "lucide-react";
 import { usePatients, useSpace } from "../../hooks/useSpace";
 import { buildJoinLink } from "../../space/join-link";
 import { changeWorkerName, type Team } from "../../space/open-team";
 import { DEMO_NOTICE } from "../setup/setup-screen";
+import { Disclosure } from "../ui/disclosure";
 import { card, errorBox, primaryButton, secondaryButton, textInput } from "../ui/styles";
 import { loadDemoData } from "./demo-data";
 import { QrCode } from "./qr-code";
@@ -33,7 +35,6 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
   const [copyNote, setCopyNote] = useState<string | undefined>(undefined);
   const [name, setName] = useState(worker);
   const [nameNote, setNameNote] = useState<{ ok: boolean; text: string } | undefined>(undefined);
-  const [about, setAbout] = useState(false);
   const [demoError, setDemoError] = useState<string | undefined>(undefined);
 
   async function copy() {
@@ -77,6 +78,7 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" className={textInput} />
         </label>
         <button type="submit" className={secondaryButton}>
+          <Check aria-hidden="true" size={20} />
           Save name
         </button>
         {nameNote !== undefined && (
@@ -98,6 +100,7 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
       <QrCode text={link} label="QR code that joins this team" />
       <p className="text-center text-sm text-slate-700">On the other device, open the camera and point it at this code.</p>
       <button type="button" onClick={() => void copy()} className={primaryButton}>
+        <Copy aria-hidden="true" size={22} />
         Copy link
       </button>
       <p aria-live="polite" className="min-h-6 font-semibold text-teal-800">
@@ -118,10 +121,7 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
         </div>
       )}
 
-      <button type="button" aria-expanded={about} onClick={() => setAbout((a) => !a)} className={secondaryButton}>
-        About this demo
-      </button>
-      {about && (
+      <Disclosure label="About this demo">
         <div className={card}>
           <h2 className="text-lg font-bold">About this demo</h2>
           <ul className="mt-2 list-disc pl-5 text-base text-slate-800">
@@ -130,7 +130,7 @@ export function TeamScreen({ space, spaceId, worker, onWorkerChange, origin = wi
             ))}
           </ul>
         </div>
-      )}
+      </Disclosure>
     </section>
   );
 }

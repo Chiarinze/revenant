@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { Check, UserPlus } from "lucide-react";
 import { useAllergies, usePatients, useReferrals, useVisits, type Patient } from "../../hooks/useSpace";
 import { today } from "../../lib/today";
 import type { Team } from "../../space/open-team";
@@ -67,6 +68,7 @@ export function PatientsScreen({ space, worker, onOpenPatient }: PatientsScreenP
       </label>
       {!registering && (
         <button type="button" className={primaryButton} onClick={() => setRegistering(true)}>
+          <UserPlus aria-hidden="true" size={22} />
           Register new patient{query.trim() !== "" ? ` "${query.trim()}"` : ""}
         </button>
       )}
@@ -232,6 +234,7 @@ function RegisterForm({ space, worker, initialName, onOpenPatient, onDone, onCan
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save patient
       </button>
       <button type="button" className={secondaryButton} onClick={onCancel}>

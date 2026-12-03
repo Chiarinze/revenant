@@ -1,9 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Ban, Check, Pencil, Send } from "lucide-react";
 import { usePatients, useVisits, type Visit } from "../../hooks/useSpace";
 import { formatDate } from "../../lib/format-date";
 import type { Team } from "../../space/open-team";
 import { ReferralForm } from "../referrals/referral-form";
 import { RecordSyncBadge } from "../status/sync-badge";
+import { BackButton } from "../ui/back-button";
 import { card, dangerButton, errorBox, primaryButton, secondaryButton, textArea, textInput } from "../ui/styles";
 import { editVisit, markVisitInError } from "./actions";
 import { draftFromVisit, draftToValues, PLACE_LABELS, REASON_LABELS, VisitFields, type VisitDraft } from "./visit-fields";
@@ -23,9 +25,7 @@ export function VisitDetail({ space, worker, visitId, onBack }: VisitDetailProps
   if (visit === undefined) {
     return (
       <section className="flex flex-col gap-3 px-4 py-4">
-        <button type="button" className={`${secondaryButton} self-start`} onClick={onBack}>
-          Back
-        </button>
+        <BackButton onClick={onBack} />
         <p className={errorBox}>This record no longer exists.</p>
       </section>
     );
@@ -53,9 +53,7 @@ function VisitDetailBody({ space, worker, visit, onBack }: { space: Team; worker
 
   return (
     <section className="flex flex-col gap-3 px-4 py-4" aria-labelledby="visit-title">
-      <button type="button" className={`${secondaryButton} self-start`} onClick={onBack}>
-        Back
-      </button>
+      <BackButton onClick={onBack} />
       <h1 id="visit-title" className={`text-2xl font-bold ${wrong ? "text-slate-500 line-through" : ""}`}>
         Visit on {formatDate(visit.visitDate)}
       </h1>
@@ -90,12 +88,15 @@ function VisitDetailBody({ space, worker, visit, onBack }: { space: Team; worker
           <NotesEditor space={space} visit={visit} />
           <div className="grid grid-cols-1 gap-2">
             <button type="button" className={secondaryButton} onClick={() => setPanel("edit")}>
+              <Pencil aria-hidden="true" size={20} />
               Correct details
             </button>
             <button type="button" className={secondaryButton} onClick={() => setPanel("referral")}>
+              <Send aria-hidden="true" size={20} />
               Create referral
             </button>
             <button type="button" className={dangerButton} onClick={() => setPanel("error")}>
+              <Ban aria-hidden="true" size={20} />
               Mark entered in error
             </button>
           </div>
@@ -153,6 +154,7 @@ function NotesEditor({ space, visit }: { space: Team; visit: Visit }) {
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save notes
       </button>
     </form>
@@ -197,6 +199,7 @@ function CorrectDetails({ space, visit, onDone }: { space: Team; visit: Visit; o
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save corrections
       </button>
       <button type="button" className={secondaryButton} onClick={onDone}>
@@ -228,6 +231,7 @@ function MarkInError({ space, worker, visitId, onCancel }: { space: Team; worker
         </p>
       )}
       <button type="submit" className={dangerButton}>
+        <Ban aria-hidden="true" size={20} />
         Confirm entered in error
       </button>
       <button type="button" className={secondaryButton} onClick={onCancel}>

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Check } from "lucide-react";
 import { normalizeKey } from "@revenant/core";
 import { useProducts, type Product } from "../../hooks/useSpace";
 import type { Shop } from "../../space/open-shop";
@@ -106,8 +107,9 @@ function AddForm({
         <button
           type="button"
           onClick={save}
-          className="min-h-14 flex-1 rounded-xl bg-green-700 text-lg font-bold text-white"
+          className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-green-700 text-lg font-bold text-white"
         >
+          <Check aria-hidden="true" size={22} className="shrink-0" />
           Save product
         </button>
         <button

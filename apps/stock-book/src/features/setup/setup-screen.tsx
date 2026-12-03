@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { LogIn, Plus } from "lucide-react";
 import { parseJoinLink, type ParsedJoinLink } from "../../space/join-link";
 
 export type OkJoinLink = Extract<ParsedJoinLink, { ok: true }>;
@@ -11,9 +12,9 @@ export interface SetupScreenProps {
 }
 
 const primary =
-  "min-h-14 w-full rounded-xl bg-green-700 px-4 text-lg font-bold text-white active:bg-green-800 disabled:opacity-60";
+  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 text-lg font-bold text-white active:bg-green-800 disabled:opacity-60";
 const secondary =
-  "min-h-14 w-full rounded-xl border-2 border-green-700 bg-white px-4 text-lg font-bold text-green-800 active:bg-green-50 disabled:opacity-60";
+  "inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-green-700 bg-white px-4 text-lg font-bold text-green-800 active:bg-green-50 disabled:opacity-60";
 
 /** First screen when this device has no shop: start a new one or join one. */
 export function SetupScreen({ onStart, onJoin, error }: SetupScreenProps) {
@@ -71,6 +72,7 @@ export function SetupScreen({ onStart, onJoin, error }: SetupScreenProps) {
       )}
 
       <button type="button" className={primary} onClick={start} disabled={busy}>
+        <Plus aria-hidden="true" size={22} />
         Start a new shop
       </button>
 
@@ -91,11 +93,13 @@ export function SetupScreen({ onStart, onJoin, error }: SetupScreenProps) {
             className="w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base"
           />
           <button type="submit" className={secondary} disabled={busy}>
+            <LogIn aria-hidden="true" size={22} />
             Join this shop
           </button>
         </form>
       ) : (
         <button type="button" className={secondary} onClick={() => setJoining(true)}>
+          <LogIn aria-hidden="true" size={22} />
           Join a shop
         </button>
       )}

@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { Ban, Check, Pencil } from "lucide-react";
 import { useAllergies, type Allergy } from "../../hooks/useSpace";
 import type { Team } from "../../space/open-team";
 import { RecordSyncBadge } from "../status/sync-badge";
@@ -64,6 +65,7 @@ export function AllergyAddForm({ space, worker, patientId, onDone, onCancel }: A
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save allergy
       </button>
       <button type="button" className={secondaryButton} onClick={onCancel}>
@@ -155,9 +157,11 @@ function ActiveAllergyRow({ space, worker, allergy }: { space: Team; worker: str
       {mode === "view" && (
         <div className="flex flex-wrap gap-2">
           <button type="button" className={secondaryButton} onClick={() => setMode("correct")}>
+            <Pencil aria-hidden="true" size={20} />
             Correct
           </button>
           <button type="button" className={dangerButton} onClick={() => setMode("error")}>
+            <Ban aria-hidden="true" size={20} />
             Entered in error
           </button>
         </div>
@@ -184,6 +188,7 @@ function ActiveAllergyRow({ space, worker, allergy }: { space: Team; worker: str
           </label>
           <div className="flex gap-2">
             <button type="submit" className={primaryButton}>
+              <Check aria-hidden="true" size={22} />
               Save correction
             </button>
             <button type="button" className={secondaryButton} onClick={() => setMode("view")}>
@@ -200,6 +205,7 @@ function ActiveAllergyRow({ space, worker, allergy }: { space: Team; worker: str
           </label>
           <div className="flex gap-2">
             <button type="submit" className={dangerButton}>
+              <Ban aria-hidden="true" size={20} />
               Confirm entered in error
             </button>
             <button type="button" className={secondaryButton} onClick={() => setMode("view")}>

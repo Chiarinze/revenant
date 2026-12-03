@@ -23,7 +23,11 @@ describe("InstallPromptView", () => {
   it("opens the full storage warning on tap and closes it again", () => {
     render(<InstallPromptView persisted={false} canInstall={false} onInstall={noop} onDismiss={noop} />);
     const line = screen.getByRole("button", { expanded: false });
+    const panel = document.getElementById(line.getAttribute("aria-controls") as string);
+    expect(panel).not.toBeNull();
+    expect(line.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     fireEvent.click(line);
+    expect(panel?.textContent).toContain("Storage may be cleared");
     expect(screen.getByText(/Storage may be cleared by this device/)).toBeTruthy();
     expect(screen.getByText(/keeps your data safer/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { expanded: true }));

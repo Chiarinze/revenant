@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Check } from "lucide-react";
 import type { Team } from "../../space/open-team";
 import { card, errorBox, primaryButton, secondaryButton, textInput } from "../ui/styles";
 import { createReferral, type Urgency } from "./actions";
@@ -48,6 +49,7 @@ export function ReferralForm({ space, worker, patientId, fromVisitId = null, onD
         </p>
       )}
       <button type="submit" className={primaryButton}>
+        <Check aria-hidden="true" size={22} />
         Save referral
       </button>
       <button type="button" className={secondaryButton} onClick={onCancel}>

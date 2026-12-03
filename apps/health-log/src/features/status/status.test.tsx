@@ -62,4 +62,17 @@ describe("SyncBadge", () => {
     render(<SyncBadge status="synced" />);
     expect(screen.getByText("synced")).toBeTruthy();
   });
+  it("shows a hidden icon beside the text, and the text alone is the name", () => {
+    const local = render(<SyncBadge status="local" />);
+    const localIcon = local.container.querySelector("svg");
+    expect(localIcon?.getAttribute("aria-hidden")).toBe("true");
+    expect(localIcon?.getAttribute("class")).toContain("lucide-monitor-smartphone");
+    expect(local.container.textContent).toBe("on this device only");
+    local.unmount();
+    const synced = render(<SyncBadge status="synced" />);
+    const syncedIcon = synced.container.querySelector("svg");
+    expect(syncedIcon?.getAttribute("aria-hidden")).toBe("true");
+    expect(syncedIcon?.getAttribute("class")).toContain("lucide-cloud-check");
+    expect(synced.container.textContent).toBe("synced");
+  });
 });

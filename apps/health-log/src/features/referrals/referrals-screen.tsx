@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { Check, X } from "lucide-react";
 import { usePatients, useReferrals, useVisits, type Referral } from "../../hooks/useSpace";
 import { formatDate } from "../../lib/format-date";
 import type { Team } from "../../space/open-team";
@@ -139,10 +140,12 @@ function ReferralRow({ space, worker, referral, status, patientName, onOpenPatie
         <div className="flex flex-wrap gap-2">
           {status === "open" && (
             <button type="button" className={secondaryButton} onClick={acknowledge}>
+              <Check aria-hidden="true" size={20} />
               Acknowledge
             </button>
           )}
           <button type="button" className={dangerButton} onClick={() => setCancelling(true)}>
+            <X aria-hidden="true" size={20} />
             Cancel referral
           </button>
         </div>
