@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { PatientsScreen } from "./patients-screen";
 import { registerPatient } from "./actions";
+import { acknowledgeReferral, cancelReferral, createReferral, linkArrival } from "../referrals/actions";
+import { recordVisit } from "../visits/actions";
 import { addAllergy } from "../allergies/actions";
 import { withTeam } from "../../test-support/with-team";
 import type { Team } from "../../space/open-team";
@@ -113,6 +115,42 @@ describe("PatientsScreen", () => {
       register(team, "Musa Ibrahim", "Dala");
       render(<PatientsScreen space={team} worker="Ada" onOpenPatient={vi.fn()} />);
       expect(screen.getAllByText("possible duplicate")).toHaveLength(2);
+    });
+  });
+
+  it("shows a 'Referred' chip for open and acknowledged referrals, red when urgent", async () => {
+    await withTeam((team) => {
+      const routine = register(team, "Aa Routine", "V");
+      const urgent = register(team, "Bb Urgent", "V");
+      const acked = register(team, "Cc Acked", "V");
+      const arrived = register(team, "Dd Arrived", "V");
+      const cancelled = register(team, "Ee Cancelled", "V");
+      register(team, "Ff None", "V");
+      const refer = (patientId: string, urgency: "routine" | "urgent") => {
+        const r = createReferral(team, { patientId, reason: "Check", urgency, worker: "Ada" });
+        if (!r.ok) throw new Error(r.error);
+        return r.value;
+      };
+      refer(routine, "routine");
+      refer(urgent, "urgent");
+      acknowledgeReferral(team, refer(acked, "routine"), "Bola");
+      const arrivedRef = refer(arrived, "routine");
+      const v = recordVisit(team, { patientId: arrived, place: "facility", worker: "Ada" });
+      if (!v.ok) throw new Error(v.error);
+      linkArrival(team, v.value, arrivedRef);
+      cancelReferral(team, refer(cancelled, "urgent"), "Moved", "Ada");
+      render(<PatientsScreen space={team} worker="Ada" onOpenPatient={vi.fn()} />);
+      const chip = (name: RegExp) =>
+        within(screen.getByRole("button", { name })).queryByText("Referred");
+      expect(chip(/Aa Routine/)).toBeTruthy();
+      expect(chip(/Aa Routine/)?.getAttribute("data-urgent")).toBeNull();
+      expect(chip(/Aa Routine/)?.className).not.toContain("red");
+      expect(chip(/Bb Urgent/)?.getAttribute("data-urgent")).toBe("true");
+      expect(chip(/Bb Urgent/)?.className).toContain("bg-red-100");
+      expect(chip(/Cc Acked/)).toBeTruthy();
+      expect(chip(/Dd Arrived/)).toBeNull();
+      expect(chip(/Ee Cancelled/)).toBeNull();
+      expect(chip(/Ff None/)).toBeNull();
     });
   });
 

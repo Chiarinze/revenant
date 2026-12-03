@@ -19,7 +19,8 @@ export const PLACE_LABELS: Record<Place, string> = { home: "Home visit", facilit
 export interface VisitDraft {
   place: Place;
   visitDate: string;
-  reason: VisitReason;
+  /** Empty until a reason is chosen. A new visit cannot be saved without one. */
+  reason: VisitReason | "";
   complaint: string;
   findings: string;
   diagnosis: string;
@@ -33,7 +34,7 @@ export function newDraft(day: string): VisitDraft {
   return {
     place: "home",
     visitDate: day,
-    reason: "other",
+    reason: "",
     complaint: "",
     findings: "",
     diagnosis: "",
@@ -101,7 +102,8 @@ export function VisitFields({ draft, onChange }: VisitFieldsProps) {
       </label>
       <label className="flex flex-col gap-1">
         <span className="font-semibold">Reason for the visit</span>
-        <select value={draft.reason} onChange={(e) => set("reason", e.target.value as VisitReason)} className={textInput}>
+        <select value={draft.reason} onChange={(e) => set("reason", e.target.value as VisitReason | "")} className={textInput}>
+          <option value="">Choose a reason</option>
           {(Object.keys(REASON_LABELS) as VisitReason[]).map((r) => (
             <option key={r} value={r}>
               {REASON_LABELS[r]}
@@ -166,10 +168,11 @@ export function VisitFields({ draft, onChange }: VisitFieldsProps) {
 
 /** The draft's values as the numbers and text the actions take, or the first error to show. */
 export function draftToValues(draft: VisitDraft):
-  | { ok: true; vitals: Vitals }
+  | { ok: true; vitals: Vitals; reason: VisitReason }
   | { ok: false; error: string } {
+  if (draft.reason === "") return { ok: false, error: "Choose a reason for the visit." };
   const { vitals, errors } = parseVitalsText(draft.vitals);
   const first = Object.values(errors)[0];
   if (first !== undefined) return { ok: false, error: first };
-  return { ok: true, vitals };
+  return { ok: true, vitals, reason: draft.reason };
 }

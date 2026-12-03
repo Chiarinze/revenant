@@ -35,6 +35,7 @@ function show(team: Team, patientId: string, handlers: { onOpenVisit?: (id: stri
   );
 }
 const allergyArea = () => screen.getByRole("region", { name: "Allergy list" });
+const manage = () => fireEvent.click(screen.getByRole("button", { name: "Manage allergies" }));
 
 describe("PatientScreen allergies", () => {
   it("says so when no allergy is recorded", async () => {
@@ -57,6 +58,26 @@ describe("PatientScreen allergies", () => {
     });
   });
 
+  it("shows each allergy once, and the manage list only after 'Manage allergies'", async () => {
+    await withTeam((team) => {
+      const id = patient(team);
+      addAllergy(team, id, { substance: "Penicillin", worker: "Ada" });
+      show(team, id);
+      expect(screen.getAllByText(/Penicillin/)).toHaveLength(1);
+      expect(screen.queryByRole("region", { name: "Allergy list" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Correct" })).toBeNull();
+      const toggle = screen.getByRole("button", { name: "Manage allergies" });
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      manage();
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+      expect(allergyArea()).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Correct" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Entered in error" })).toBeTruthy();
+      manage();
+      expect(screen.queryByRole("region", { name: "Allergy list" })).toBeNull();
+    });
+  });
+
   it("adds an allergy", async () => {
     await withTeam((team) => {
       const id = patient(team);
@@ -74,7 +95,7 @@ describe("PatientScreen allergies", () => {
         recordedBy: "Ada",
         patientId: id,
       });
-      expect(within(allergyArea()).getAllByText(/Sulfa/).length).toBeGreaterThan(0);
+      expect(screen.getByLabelText("Allergies").textContent).toContain("Sulfa");
     });
   });
 
@@ -94,6 +115,7 @@ describe("PatientScreen allergies", () => {
       const a = addAllergy(team, id, { substance: "Penicilin", worker: "Ada" });
       if (!a.ok) throw new Error(a.error);
       show(team, id);
+      manage();
       fireEvent.click(screen.getByRole("button", { name: "Correct" }));
       fireEvent.change(screen.getByLabelText("Allergic to"), { target: { value: "Penicillin" } });
       fireEvent.click(screen.getByRole("button", { name: "Save correction" }));
@@ -107,6 +129,7 @@ describe("PatientScreen allergies", () => {
       const a = addAllergy(team, id, { substance: "Penicillin", worker: "Ada" });
       if (!a.ok) throw new Error(a.error);
       show(team, id);
+      manage();
       fireEvent.click(screen.getByRole("button", { name: "Entered in error" }));
       fireEvent.click(screen.getByRole("button", { name: "Confirm entered in error" }));
       expect(screen.getByRole("alert").textContent).toContain("Say why");
@@ -125,6 +148,7 @@ describe("PatientScreen allergies", () => {
       if (!a.ok) throw new Error(a.error);
       markAllergyInError(team, a.value, "Wrong patient", "Bola");
       show(team, id);
+      manage();
       const row = allergyArea().querySelector("[data-entered-in-error='true']");
       expect(row).not.toBeNull();
       expect(row?.querySelector(".line-through")?.textContent).toContain("Penicillin");
@@ -143,12 +167,13 @@ describe("PatientScreen timeline", () => {
       show(team, id);
       const rows = within(screen.getByRole("list", { name: "Visit timeline" })).getAllByRole("button");
       expect(rows).toHaveLength(2);
-      expect(rows[0]?.textContent).toContain("2026-06-10");
+      expect(rows[0]?.textContent).toContain("10 Jun 2026");
+      expect(rows[0]?.textContent).not.toContain("2026-06-10");
       expect(rows[0]?.textContent).toContain("Facility visit");
       expect(rows[0]?.textContent).toContain("Fever or malaria");
       expect(rows[0]?.textContent).toContain("By Ada");
       expect(rows[0]?.textContent).toContain("on this phone only");
-      expect(rows[1]?.textContent).toContain("2026-06-01");
+      expect(rows[1]?.textContent).toContain("1 Jun 2026");
       expect(rows[1]?.textContent).toContain("Home visit");
     });
   });
@@ -186,7 +211,7 @@ describe("PatientScreen timeline", () => {
       const v = visit(team, id, "2026-06-10");
       markVisitInError(team, v, "Wrong patient", "Ada");
       show(team, id);
-      const row = screen.getByRole("button", { name: /2026-06-10/ });
+      const row = screen.getByRole("button", { name: /10 Jun 2026/ });
       expect(row.getAttribute("data-entered-in-error")).toBe("true");
       expect(row.querySelector(".line-through")).not.toBeNull();
       expect(row.textContent).toContain("Entered in error: Wrong patient");
@@ -200,7 +225,7 @@ describe("PatientScreen timeline", () => {
       const onOpen = vi.fn();
       const onRecord = vi.fn();
       show(team, id, { onOpenVisit: onOpen, onRecordVisit: onRecord });
-      fireEvent.click(screen.getByRole("button", { name: /2026-06-10/ }));
+      fireEvent.click(screen.getByRole("button", { name: /10 Jun 2026/ }));
       expect(onOpen).toHaveBeenCalledWith(v);
       fireEvent.click(screen.getByRole("button", { name: "Record visit" }));
       expect(onRecord).toHaveBeenCalledOnce();

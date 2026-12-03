@@ -91,6 +91,7 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Record visit" }));
     fireEvent.change(screen.getByLabelText("Pulse (beats per minute)"), { target: { value: "72" } });
     fireEvent.change(screen.getByLabelText("Temperature (°C)"), { target: { value: "38.5" } });
+    fireEvent.change(screen.getByLabelText("Reason for the visit"), { target: { value: "fever-malaria" } });
     fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
     expect(await screen.findByText(/Pulse 72 bpm/)).toBeTruthy();
     expect(screen.getByText(/Temperature 38.5 °C \(high\)/)).toBeTruthy();

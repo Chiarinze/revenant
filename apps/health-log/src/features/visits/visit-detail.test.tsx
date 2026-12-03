@@ -36,7 +36,7 @@ describe("VisitDetail", () => {
     await withTeam((team) => {
       const { visitId } = setup(team);
       show(team, visitId);
-      expect(screen.getByRole("heading", { name: "Visit on 2026-06-10" })).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Visit on 10 Jun 2026" })).toBeTruthy();
       expect(screen.getByText(/Amina Bello/)).toBeTruthy();
       expect(screen.getByText("Fever")).toBeTruthy();
       expect(screen.getByText("on this phone only")).toBeTruthy();
@@ -73,6 +73,15 @@ describe("VisitDetail", () => {
       expect(screen.getByRole("alert").textContent).toBe(NOTES_CLASH);
       expect((screen.getByLabelText("Notes") as HTMLTextAreaElement).value).toBe("Gave tea. Check again soon.");
       expect(team.collection("visits").get(visitId)?.notes).toBe("Gave ORS. Check again soon.");
+    });
+  });
+
+  it("shows the follow-up date as '20 Jun 2026'", async () => {
+    await withTeam((team) => {
+      const { visitId } = setup(team, { followUpOn: "2026-06-20" });
+      show(team, visitId);
+      expect(screen.getByText("20 Jun 2026")).toBeTruthy();
+      expect(team.collection("visits").get(visitId)?.followUpOn).toBe("2026-06-20");
     });
   });
 
@@ -121,7 +130,7 @@ describe("VisitDetail", () => {
       markVisitInError(team, visitId, "Wrong patient", "Bola");
       show(team, visitId);
       expect(screen.getByText(/Entered in error by Bola: Wrong patient/)).toBeTruthy();
-      expect(screen.getByRole("heading", { name: "Visit on 2026-06-10" }).className).toContain("line-through");
+      expect(screen.getByRole("heading", { name: "Visit on 10 Jun 2026" }).className).toContain("line-through");
       expect(screen.getByText("Gave fluids. Check again soon.")).toBeTruthy();
       for (const name of ["Correct details", "Create referral", "Mark entered in error", "Save notes"]) {
         expect(screen.queryByRole("button", { name })).toBeNull();

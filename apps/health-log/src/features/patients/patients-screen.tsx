@@ -1,8 +1,9 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { useAllergies, usePatients, type Patient } from "../../hooks/useSpace";
+import { useAllergies, usePatients, useReferrals, useVisits, type Patient } from "../../hooks/useSpace";
 import { today } from "../../lib/today";
 import type { Team } from "../../space/open-team";
 import { activeAllergies } from "../allergies/actions";
+import { referralStatus } from "../referrals/status";
 import { RecordSyncBadge } from "../status/sync-badge";
 import { card, errorBox, primaryButton, secondaryButton, textInput } from "../ui/styles";
 import { registerPatient, type Sex } from "./actions";
@@ -32,7 +33,19 @@ export function PatientsScreen({ space, worker, onOpenPatient }: PatientsScreenP
   const allergies = useAllergies(space);
   const [query, setQuery] = useState("");
   const [registering, setRegistering] = useState(false);
+  const referrals = useReferrals(space);
+  const visits = useVisits(space);
   const duplicates = useMemo(() => findPossibleDuplicates(patients), [patients]);
+  // Patients with an open or acknowledged referral. `true` when any of them is urgent.
+  const referred = useMemo(() => {
+    const byPatient = new Map<string, boolean>();
+    for (const r of referrals) {
+      const status = referralStatus(r, visits);
+      if (status !== "open" && status !== "acknowledged") continue;
+      byPatient.set(r.patientId, (byPatient.get(r.patientId) ?? false) || r.urgency === "urgent");
+    }
+    return byPatient;
+  }, [referrals, visits]);
   const shown = useMemo(() => searchPatients(patients, query).sort(byName), [patients, query]);
   const day = today();
 
@@ -95,6 +108,16 @@ export function PatientsScreen({ space, worker, onOpenPatient }: PatientsScreenP
                     {hasAllergy && (
                       <span className="inline-flex min-h-6 items-center rounded-full bg-red-100 px-2 text-xs font-semibold text-red-900">
                         Allergy
+                      </span>
+                    )}
+                    {referred.has(p.id) && (
+                      <span
+                        data-urgent={referred.get(p.id) === true ? "true" : undefined}
+                        className={`inline-flex min-h-6 items-center rounded-full px-2 text-xs font-bold ${
+                          referred.get(p.id) === true ? "bg-red-100 text-red-900" : "bg-sky-100 text-sky-900"
+                        }`}
+                      >
+                        Referred
                       </span>
                     )}
                     {duplicates.has(p.id) && (

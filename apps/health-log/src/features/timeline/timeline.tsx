@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useVisits } from "../../hooks/useSpace";
+import { formatDate } from "../../lib/format-date";
 import type { Team } from "../../space/open-team";
 import { RecordSyncBadge } from "../status/sync-badge";
 import { card } from "../ui/styles";
@@ -35,7 +36,7 @@ export function Timeline({ space, patientId, onOpenVisit }: TimelineProps) {
               className={`${card} flex min-h-16 w-full flex-col gap-1 text-left`}
             >
               <span className={`flex flex-wrap items-center gap-2 ${wrong ? "text-slate-500 line-through" : ""}`}>
-                <span className="text-base font-bold">{v.visitDate}</span>
+                <span className="text-base font-bold">{formatDate(v.visitDate)}</span>
                 <span className="text-base">{PLACE_LABELS[v.place]}</span>
                 <span className="text-base">· {REASON_LABELS[v.reason]}</span>
               </span>

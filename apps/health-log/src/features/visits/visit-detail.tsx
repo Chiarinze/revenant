@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { usePatients, useVisits, type Visit } from "../../hooks/useSpace";
+import { formatDate } from "../../lib/format-date";
 import type { Team } from "../../space/open-team";
 import { ReferralForm } from "../referrals/referral-form";
 import { RecordSyncBadge } from "../status/sync-badge";
@@ -56,7 +57,7 @@ function VisitDetailBody({ space, worker, visit, onBack }: { space: Team; worker
         Back
       </button>
       <h1 id="visit-title" className={`text-2xl font-bold ${wrong ? "text-slate-500 line-through" : ""}`}>
-        Visit on {visit.visitDate}
+        Visit on {formatDate(visit.visitDate)}
       </h1>
       <p className="text-base text-slate-800">
         {patient?.fullName ?? "Unknown patient"} · {PLACE_LABELS[visit.place]} · {REASON_LABELS[visit.reason]}
@@ -79,7 +80,7 @@ function VisitDetailBody({ space, worker, visit, onBack }: { space: Team; worker
         </Field>
         <Field label="Diagnosis">{text(visit.diagnosis)}</Field>
         <Field label="Treatment and medicines given">{text(visit.treatment)}</Field>
-        <Field label="Follow-up date">{visit.followUpOn ?? none}</Field>
+        <Field label="Follow-up date">{visit.followUpOn !== null ? formatDate(visit.followUpOn) : none}</Field>
         {visit.referralId !== null && <Field label="Referral">This visit is the arrival for a referral.</Field>}
         {wrong && <Field label="Notes">{text(visit.notes)}</Field>}
       </dl>
@@ -172,7 +173,7 @@ function CorrectDetails({ space, visit, onDone }: { space: Team; visit: Visit; o
     const result = editVisit(space, visit.id, {
       place: draft.place,
       visitDate: draft.visitDate,
-      reason: draft.reason,
+      reason: values.reason,
       complaint: draft.complaint,
       findings: draft.findings,
       diagnosis: draft.diagnosis,

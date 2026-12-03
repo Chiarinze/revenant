@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { usePatients, useVisits } from "../../hooks/useSpace";
+import { formatDate } from "../../lib/format-date";
 import { today } from "../../lib/today";
 import type { Team } from "../../space/open-team";
 import { card } from "../ui/styles";
@@ -48,7 +49,7 @@ export function FollowUpsScreen({ space, onOpenPatient, day }: FollowUpsScreenPr
                   <span className="text-lg font-bold">{patient.fullName}</span>
                   <span className="text-sm text-slate-700">{patient.village}</span>
                   <span className="text-sm font-semibold text-red-800">
-                    {overdueText(d.daysOverdue)} · follow-up was {d.followUpOn}
+                    {overdueText(d.daysOverdue)} · follow-up was {formatDate(d.followUpOn)}
                   </span>
                 </button>
               </li>

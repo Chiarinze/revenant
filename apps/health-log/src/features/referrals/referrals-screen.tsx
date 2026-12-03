@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { usePatients, useReferrals, useVisits, type Referral } from "../../hooks/useSpace";
+import { formatDate } from "../../lib/format-date";
 import type { Team } from "../../space/open-team";
 import { RecordSyncBadge } from "../status/sync-badge";
 import { card, dangerButton, errorBox, secondaryButton, textInput } from "../ui/styles";
@@ -125,7 +126,7 @@ function ReferralRow({ space, worker, referral, status, patientName, onOpenPatie
       </button>
       <p className="text-base">{referral.reason}</p>
       <p className="text-sm text-slate-700">
-        Referred {referral.referredOn} by {referral.referredBy}
+        Referred {formatDate(referral.referredOn)} by {referral.referredBy}
         {referral.acknowledgedBy !== null && ` · acknowledged by ${referral.acknowledgedBy}`}
         {referral.cancelledBy !== null && ` · cancelled by ${referral.cancelledBy}: ${referral.cancelReason ?? ""}`}
       </p>

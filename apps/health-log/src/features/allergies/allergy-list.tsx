@@ -4,7 +4,6 @@ import type { Team } from "../../space/open-team";
 import { RecordSyncBadge } from "../status/sync-badge";
 import { card, dangerButton, errorBox, primaryButton, secondaryButton, textInput } from "../ui/styles";
 import { activeAllergies, addAllergy, editAllergy, markAllergyInError, type Severity } from "./actions";
-import { AllergyBanner } from "./allergy-banner";
 
 const SEVERITIES: Severity[] = ["unknown", "mild", "moderate", "severe"];
 const SEVERITY_LABEL: Record<Severity, string> = {
@@ -81,8 +80,8 @@ export interface AllergyListProps {
 }
 
 /**
- * The patient's allergies: active ones first, with Correct and "Entered in
- * error" controls. Allergies entered in error are read-only: struck through
+ * The patient's allergies for managing (the red summary lives on the patient
+ * screen): active ones first, with Correct and "Entered in error" controls. Allergies entered in error are read-only: struck through
  * with their reason and no controls.
  */
 export function AllergyList({ space, worker, patientId }: AllergyListProps) {
@@ -95,7 +94,7 @@ export function AllergyList({ space, worker, patientId }: AllergyListProps) {
 
   return (
     <section aria-label="Allergy list" className="flex flex-col gap-2">
-      <AllergyBanner allergies={active} />
+      {active.length === 0 && inError.length === 0 && <p className="text-slate-700">No allergies to manage.</p>}
       {active.map((a) => (
         <ActiveAllergyRow key={a.id} space={space} worker={worker} allergy={a} />
       ))}

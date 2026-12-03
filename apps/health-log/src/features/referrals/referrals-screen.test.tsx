@@ -78,6 +78,16 @@ describe("ReferralsScreen", () => {
     });
   });
 
+  it("shows the referral date as '14 Jun 2026'", async () => {
+    await withTeam((team) => {
+      const a = patient(team, "Amina");
+      refer(team, a, "Fever", "routine", "2026-06-14");
+      render(<ReferralsScreen space={team} worker="Ada" onOpenPatient={vi.fn()} />);
+      expect(card("Amina").textContent).toContain("Referred 14 Jun 2026 by Ada");
+      expect(card("Amina").textContent).not.toContain("2026-06-14");
+    });
+  });
+
   it("acknowledges an open referral", async () => {
     await withTeam((team) => {
       const a = patient(team, "Amina");

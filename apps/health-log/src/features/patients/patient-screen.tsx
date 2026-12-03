@@ -1,7 +1,10 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { usePatients, useReferrals, useVisits, type Patient } from "../../hooks/useSpace";
+import { useAllergies, usePatients, useReferrals, useVisits, type Patient } from "../../hooks/useSpace";
+import { formatDate } from "../../lib/format-date";
 import { today } from "../../lib/today";
 import type { Team } from "../../space/open-team";
+import { activeAllergies } from "../allergies/actions";
+import { AllergyBanner } from "../allergies/allergy-banner";
 import { AllergyAddForm, AllergyList } from "../allergies/allergy-list";
 import { ReferralForm } from "../referrals/referral-form";
 import { StatusChip } from "../referrals/referrals-screen";
@@ -29,7 +32,10 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
   const patients = usePatients(space);
   const referrals = useReferrals(space);
   const visits = useVisits(space);
+  const allergies = useAllergies(space);
   const [panel, setPanel] = useState<Panel>(null);
+  const [managing, setManaging] = useState(false);
+  const active = useMemo(() => activeAllergies(allergies, patientId), [allergies, patientId]);
   const patient = patients.find((p) => p.id === patientId);
   const duplicate = useMemo(() => findPossibleDuplicates(patients).has(patientId), [patients, patientId]);
   const waiting = useMemo(
@@ -75,7 +81,16 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
         )}
       </div>
 
-      <AllergyList space={space} worker={worker} patientId={patientId} />
+      <AllergyBanner allergies={active} />
+      <button
+        type="button"
+        aria-expanded={managing}
+        className={`${secondaryButton} self-start`}
+        onClick={() => setManaging((m) => !m)}
+      >
+        Manage allergies
+      </button>
+      {managing && <AllergyList space={space} worker={worker} patientId={patientId} />}
 
       <div className="grid grid-cols-1 gap-2">
         <button type="button" className={primaryButton} onClick={onRecordVisit}>
@@ -111,7 +126,7 @@ export function PatientScreen({ space, worker, patientId, onBack, onRecordVisit,
                 <RecordSyncBadge space={space} collection="referrals" id={r.id} />
               </div>
               <p className="text-base">{r.reason}</p>
-              <p className="text-sm text-slate-700">Referred {r.referredOn}</p>
+              <p className="text-sm text-slate-700">Referred {formatDate(r.referredOn)}</p>
             </div>
           ))}
         </section>

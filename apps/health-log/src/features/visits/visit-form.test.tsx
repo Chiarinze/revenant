@@ -67,6 +67,32 @@ describe("VisitForm defaults", () => {
   });
 });
 
+describe("VisitForm reason", () => {
+  it("starts at 'Choose a reason' with no reason selected", async () => {
+    await withTeam((team) => {
+      form(team, patient(team));
+      const select = screen.getByLabelText("Reason for the visit") as HTMLSelectElement;
+      expect(select.value).toBe("");
+      expect(select.options[select.selectedIndex]?.textContent).toBe("Choose a reason");
+    });
+  });
+
+  it("refuses to save until a reason is chosen, then saves it", async () => {
+    await withTeam((team) => {
+      const onDone = vi.fn();
+      form(team, patient(team), { onDone });
+      fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
+      expect(screen.getByRole("alert").textContent).toContain("Choose a reason for the visit.");
+      expect(onDone).not.toHaveBeenCalled();
+      expect(team.collection("visits").all()).toHaveLength(0);
+      type("Reason for the visit", "antenatal");
+      fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(team.collection("visits").all()[0]?.reason).toBe("antenatal");
+    });
+  });
+});
+
 describe("VisitForm vitals", () => {
   it("shows an inline error naming the value, and does not save", async () => {
     await withTeam((team) => {
@@ -119,6 +145,7 @@ describe("VisitForm vitals", () => {
       type("Systolic blood pressure (mmHg)", "120");
       type("Diastolic blood pressure (mmHg)", "80");
       type("Temperature (°C)", "37.5");
+      type("Reason for the visit", "fever-malaria");
       fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
       expect(onDone).toHaveBeenCalledOnce();
       expect(team.collection("visits").all()[0]).toMatchObject({
@@ -153,6 +180,7 @@ describe("VisitForm allergies and referrals", () => {
       type("Treatment and medicines given", "ACT tablets");
       type("Notes", "Return if worse");
       type("Follow-up date (optional)", "2026-06-20");
+      type("Reason for the visit", "chronic");
       fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
       expect(team.collection("visits").all()[0]).toMatchObject({
         treatment: "ACT tablets",
@@ -170,6 +198,7 @@ describe("VisitForm allergies and referrals", () => {
       fireEvent.click(screen.getByRole("button", { name: "Refer to facility" }));
       type("Reason for referral", "Needs a scan");
       type("Urgency", "urgent");
+      type("Reason for the visit", "other");
       fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
       const visit = team.collection("visits").all()[0];
       const referral = team.collection("referrals").all()[0];
@@ -181,6 +210,7 @@ describe("VisitForm allergies and referrals", () => {
   it("asks for the referral reason before saving anything", async () => {
     await withTeam((team) => {
       form(team, patient(team));
+      type("Reason for the visit", "other");
       fireEvent.click(screen.getByRole("button", { name: "Refer to facility" }));
       fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
       expect(screen.getByRole("alert").textContent).toContain("Say why the patient is being referred");
@@ -197,7 +227,8 @@ describe("VisitForm allergies and referrals", () => {
       form(team, id, { day: "2026-06-15" });
       expect(screen.queryByText(/is the arrival for the referral/)).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Facility visit" }));
-      fireEvent.click(screen.getByLabelText("This visit is the arrival for the referral from 2026-06-10"));
+      fireEvent.click(screen.getByLabelText("This visit is the arrival for the referral from 10 Jun 2026"));
+      type("Reason for the visit", "other");
       fireEvent.click(screen.getByRole("button", { name: "Save visit" }));
       const visit = team.collection("visits").all()[0];
       expect(visit?.referralId).toBe(r.value);

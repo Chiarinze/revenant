@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useAllergies, useReferrals, useVisits } from "../../hooks/useSpace";
+import { formatDate } from "../../lib/format-date";
 import { today } from "../../lib/today";
 import type { Team } from "../../space/open-team";
 import { activeAllergies } from "../allergies/actions";
@@ -62,7 +63,7 @@ export function VisitForm({ space, worker, patientId, onDone, onCancel, day }: V
       patientId,
       place: draft.place,
       visitDate: draft.visitDate,
-      reason: draft.reason,
+      reason: values.reason,
       complaint: draft.complaint,
       findings: draft.findings,
       diagnosis: draft.diagnosis,
@@ -136,7 +137,7 @@ export function VisitForm({ space, worker, patientId, onDone, onCancel, day }: V
                 checked={arrivalFor === r.id}
                 onChange={(e) => setArrivalFor(e.target.checked ? r.id : null)}
               />
-              <span className="font-semibold">This visit is the arrival for the referral from {r.referredOn}</span>
+              <span className="font-semibold">This visit is the arrival for the referral from {formatDate(r.referredOn)}</span>
             </label>
           ))}
         </div>

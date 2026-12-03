@@ -55,6 +55,17 @@ describe("FollowUpsScreen", () => {
     });
   });
 
+  it("shows the follow-up date as '12 Jun 2026'", async () => {
+    await withTeam((team) => {
+      const a = patient(team, "Amina Bello", "Gwale");
+      visit(team, a, "2026-06-01", "2026-06-12");
+      render(<FollowUpsScreen space={team} onOpenPatient={vi.fn()} day="2026-06-15" />);
+      const text = screen.getByRole("button", { name: /Amina Bello/ }).textContent;
+      expect(text).toContain("follow-up was 12 Jun 2026");
+      expect(text).not.toContain("2026-06-12");
+    });
+  });
+
   it("opens the patient when tapped", async () => {
     await withTeam((team) => {
       const a = patient(team, "Amina Bello", "Gwale");
