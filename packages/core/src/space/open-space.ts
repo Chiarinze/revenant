@@ -185,6 +185,8 @@ export async function openSpace<C extends CollectionMap>({
   schema,
   sync,
   _transport,
+  _createTransport,
+  _isOnline,
   _networkEvents,
 }: {
   id: string;
@@ -193,6 +195,10 @@ export async function openSpace<C extends CollectionMap>({
   sync?: SyncOptions;
   /** @internal Test-only transport override. */
   _transport?: SyncTransport;
+  /** @internal Test-only factory, used instead of `_transport` so the connection can recreate it. */
+  _createTransport?: () => SyncTransport;
+  /** @internal Test-only network check. */
+  _isOnline?: () => boolean;
   /** @internal Test-only source of `online` and `offline` events (used with `_transport`). */
   _networkEvents?: NetworkEventTarget | null;
 }): Promise<Space<C>> {
@@ -361,10 +367,12 @@ export async function openSpace<C extends CollectionMap>({
   let connection: Connection | null = null;
   if (sync !== undefined) {
     connection =
-      _transport !== undefined
+      _transport !== undefined || _createTransport !== undefined
         ? createConnection({
             onConfirm: handleConfirm,
             transport: _transport,
+            createTransport: _createTransport,
+            isOnline: _isOnline,
             networkEvents: _networkEvents,
           })
         : connectToSpace(doc, id, sync.host, handleConfirm);

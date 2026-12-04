@@ -36,6 +36,17 @@ export const CONFIRM_REQUEST = JSON.stringify({ action: 'confirm' });
 /** Delay before a confirmation request follows a local change. */
 export const CONFIRM_DEBOUNCE_MS = 300;
 
+/** A connect attempt still "connecting" after this long is replaced. */
+export const CONNECT_WATCHDOG_MS = 4000;
+
+/** Waits before the 1st, 2nd and later retries after a hung attempt. The last one repeats. */
+export const RETRY_DELAYS_MS: readonly number[] = [1000, 2000, 4000];
+
+function defaultIsOnline(): boolean {
+  const nav = (globalThis as { navigator?: { onLine?: boolean } }).navigator;
+  return nav?.onLine !== false;
+}
+
 // ---------------------------------------------------------------------------
 // Real transport (y-partyserver)
 // ---------------------------------------------------------------------------
@@ -66,7 +77,15 @@ export function createProviderTransport(
       provider.disconnect();
     },
     destroy() {
+      // Closes the socket, removes the doc and window listeners, and drops all
+      // provider event handlers, so a late event from the old socket does nothing.
       provider.destroy();
+      try {
+        // Each provider makes its own awareness. Release it so recreating leaks nothing.
+        provider.awareness.destroy();
+      } catch {
+        // Already released.
+      }
     },
     send(message) {
       try {
@@ -173,10 +192,21 @@ function defaultNetworkEvents(): NetworkEventTarget | null {
 export interface ConnectionOptions {
   /** Called with the server's state vector after each valid confirmation reply. */
   onConfirm(stateVector: Map<number, number>): void;
-  /** The network layer. Required. */
-  transport: SyncTransport;
+  /**
+   * A fixed network layer. It is reused for every attempt, so a stuck socket
+   * cannot be replaced. Give `createTransport` instead where that matters.
+   */
+  transport?: SyncTransport | undefined;
+  /**
+   * Makes a new network layer. The connection calls it once at the start and
+   * again to recover: on `online` after a drop, and when a connect attempt
+   * hangs. The old layer is destroyed first, so at most one is ever live.
+   */
+  createTransport?: (() => SyncTransport) | undefined;
   /** Debounce for confirmation requests. Default 300 ms. */
   confirmDebounceMs?: number;
+  /** Whether the browser reports a network. Default: `navigator.onLine` (true when unknown). */
+  isOnline?: (() => boolean) | undefined;
   /**
    * Source of the browser `online` and `offline` events. Defaults to `window`
    * when it exists. Pass `null` to ignore network events. Without events the
@@ -204,7 +234,13 @@ export interface Connection {
  * Requirements: 1.1, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 4.1, 5.2
  */
 export function createConnection(options: ConnectionOptions): Connection {
-  const { transport, onConfirm } = options;
+  const { onConfirm } = options;
+  const first = options.transport ?? options.createTransport?.();
+  if (first === undefined) {
+    throw new Error('createConnection: give a transport or createTransport');
+  }
+  let transport: SyncTransport = first;
+  const isOnline = options.isOnline ?? defaultIsOnline;
   const debounceMs = options.confirmDebounceMs ?? CONFIRM_DEBOUNCE_MS;
   const listeners = new Set<(status: SyncStatus) => void>();
 
@@ -215,6 +251,26 @@ export function createConnection(options: ConnectionOptions): Connection {
   let destroyed = false;
   /** True between `connect()` and `disconnect()`. Network events only act while it is set. */
   let wanted = false;
+  /** Fires when an attempt is still "connecting" after `CONNECT_WATCHDOG_MS`. */
+  let watchdog: ReturnType<typeof setTimeout> | null = null;
+  /** Waits out the retry delay before the next attempt. */
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Failed attempts since the last success. Picks the retry delay. */
+  let failedAttempts = 0;
+
+  const clearWatchdog = (): void => {
+    if (watchdog !== null) {
+      clearTimeout(watchdog);
+      watchdog = null;
+    }
+  };
+
+  const clearRetry = (): void => {
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
 
   const computeStatus = (): SyncStatus => {
     if (connection === 'disconnected') return 'offline';
@@ -246,10 +302,28 @@ export function createConnection(options: ConnectionOptions): Connection {
     }, debounceMs);
   };
 
-  const unsubscribe = transport.subscribe({
+  /** The single place `connection` changes, so the watchdog follows it. */
+  const setConnection = (state: TransportConnection): void => {
+    connection = state;
+    if (state === 'connecting') {
+      // Count from the start of the attempt. Repeated "connecting" events do not restart it.
+      if (watchdog === null) {
+        watchdog = setTimeout(onWatchdog, CONNECT_WATCHDOG_MS);
+      }
+    } else {
+      clearWatchdog();
+    }
+    if (state === 'connected') failedAttempts = 0;
+  };
+
+  /**
+   * Handlers for one transport. Events from a transport that has since been
+   * replaced are ignored, whatever the transport does after `destroy()`.
+   */
+  const handlersFor = (owner: SyncTransport): TransportHandlers => ({
     onConnection(state) {
-      if (destroyed) return;
-      connection = state;
+      if (destroyed || owner !== transport) return;
+      setConnection(state);
       if (state !== 'connected') {
         synced = false;
         clearTimer();
@@ -257,22 +331,87 @@ export function createConnection(options: ConnectionOptions): Connection {
       update();
     },
     onSynced(value) {
-      if (destroyed) return;
+      if (destroyed || owner !== transport) return;
       synced = value;
       update();
       // Initial sync and every reconnect end here, so this covers both.
       if (value) scheduleConfirm();
     },
     onMessage(message) {
-      if (destroyed) return;
+      if (destroyed || owner !== transport) return;
       const stateVector = parseConfirmReply(message);
       if (stateVector !== null) onConfirm(stateVector);
     },
   });
 
+  let unsubscribe = transport.subscribe(handlersFor(transport));
+
+  /**
+   * Gives the next attempt a clean transport. With `createTransport` the old
+   * one is detached and destroyed before the new one exists, so at most one
+   * is live and the old one's late events are dropped. With a fixed
+   * transport it is only disconnected.
+   */
+  const replaceTransport = (): void => {
+    const create = options.createTransport;
+    if (create === undefined || options.transport !== undefined) {
+      transport.disconnect();
+      return;
+    }
+    const old = transport;
+    unsubscribe();
+    try {
+      old.destroy();
+    } catch (err) {
+      console.warn('Revenant: could not close the old connection', err);
+    }
+    transport = create();
+    unsubscribe = transport.subscribe(handlersFor(transport));
+  };
+
+  /** Starts one connect attempt. `fresh` replaces the transport first. */
+  const startAttempt = (fresh: boolean): void => {
+    clearRetry();
+    clearWatchdog();
+    clearTimer();
+    if (fresh) replaceTransport();
+    synced = false;
+    setConnection('connecting');
+    update();
+    transport.connect();
+  };
+
+  /** The attempt hung. Replace the transport now and try again after a growing delay. */
+  function onWatchdog(): void {
+    watchdog = null;
+    if (destroyed || !wanted || connection !== 'connecting') return;
+    const delay =
+      RETRY_DELAYS_MS[Math.min(failedAttempts, RETRY_DELAYS_MS.length - 1)] ??
+      RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1] ??
+      0;
+    failedAttempts++;
+    // Kill the stuck socket now. Status stays "connecting" while we wait.
+    replaceTransport();
+    clearWatchdog();
+    clearRetry();
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (destroyed || !wanted) return;
+      if (!isOnline()) {
+        // The `online` event restarts the attempts.
+        setConnection('disconnected');
+        synced = false;
+        update();
+        return;
+      }
+      startAttempt(false);
+    }, delay);
+  }
+
   const goOffline = (): void => {
     // Set our state first so the transport's own events cannot flash "syncing".
-    connection = 'disconnected';
+    clearRetry();
+    setConnection('disconnected');
     synced = false;
     clearTimer();
     transport.disconnect();
@@ -286,15 +425,13 @@ export function createConnection(options: ConnectionOptions): Connection {
     goOffline();
   };
 
-  // The network is back: connect now instead of waiting for the provider's
-  // backoff timer. Does nothing while a connection is already up or starting,
-  // so repeated events never open a second one.
+  // The network is back: drop the old transport, which may be stuck on a dead
+  // socket, and connect a fresh one now. Does nothing while a connection is
+  // up. Repeated events replace the transport each time, never adding one.
   const onNetworkOnline = (): void => {
-    if (destroyed || !wanted || connection !== 'disconnected') return;
-    connection = 'connecting';
-    synced = false;
-    update();
-    transport.connect();
+    if (destroyed || !wanted || connection === 'connected') return;
+    failedAttempts = 0;
+    startAttempt(true);
   };
 
   const networkEvents =
@@ -317,6 +454,7 @@ export function createConnection(options: ConnectionOptions): Connection {
     connect() {
       if (destroyed) return;
       wanted = true;
+      failedAttempts = 0;
       transport.connect();
     },
     disconnect() {
@@ -332,6 +470,8 @@ export function createConnection(options: ConnectionOptions): Connection {
       destroyed = true;
       wanted = false;
       clearTimer();
+      clearWatchdog();
+      clearRetry();
       networkEvents?.removeEventListener('offline', onNetworkOffline);
       networkEvents?.removeEventListener('online', onNetworkOnline);
       unsubscribe();
@@ -350,6 +490,7 @@ export function connectToSpace(
 ): Connection {
   return createConnection({
     onConfirm,
-    transport: createProviderTransport(host, spaceId, doc),
+    // A fresh provider for each recovery: the old socket may be stuck closing.
+    createTransport: () => createProviderTransport(host, spaceId, doc),
   });
 }
