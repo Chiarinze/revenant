@@ -212,14 +212,19 @@ export function sellProduct(
   const product = products.get(productId);
   if (product === undefined) return fail("This product no longer exists.");
 
-  const saleId = space.collection("sales").create({
-    productId,
-    quantity: qty.value,
-    priceKobo: product.priceKobo,
-    productName: product.name,
-    soldAt: now,
+  // Everything is checked above. The sale and the stock change are one update
+  // and one pending change, so no device sees one without the other.
+  const saleId = space.transact(() => {
+    const id = space.collection("sales").create({
+      productId,
+      quantity: qty.value,
+      priceKobo: product.priceKobo,
+      productName: product.name,
+      soldAt: now,
+    });
+    products.decrement(productId, "stock", qty.value);
+    return id;
   });
-  products.decrement(productId, "stock", qty.value);
   return { ok: true, value: saleId };
 }
 
@@ -233,10 +238,12 @@ export function undoSale(space: Shop, saleId: string): Result<void> {
   const sales = space.collection("sales");
   const sale = sales.get(saleId);
   if (sale === undefined) return fail("This sale was already removed.");
-  sales.remove(saleId);
   const products = space.collection("products");
-  if (products.get(sale.productId) !== undefined) {
-    products.increment(sale.productId, "stock", sale.quantity);
-  }
+  // Checked before writing. Removing the sale and adding the stock back are one change.
+  const productExists = products.get(sale.productId) !== undefined;
+  space.transact(() => {
+    sales.remove(saleId);
+    if (productExists) products.increment(sale.productId, "stock", sale.quantity);
+  });
   return { ok: true, value: undefined };
 }

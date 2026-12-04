@@ -112,9 +112,21 @@ export class PendingTracker {
       : 'synced';
   }
 
-  /** Number of records with unconfirmed changes. */
+  /**
+   * Number of pending changes: distinct (clientId, clock) pairs among all
+   * unconfirmed entries. One local transaction has one clock, so everything
+   * written in one `space.transact` counts once, however many records it
+   * touched. Each record keeps only its newest clock per client, so repeated
+   * edits of one record count once while pending.
+   */
   count(): number {
-    return this.records.size;
+    const pairs = new Set<string>();
+    for (const record of this.records.values()) {
+      for (const [clientId, clock] of record.entries) {
+        pairs.add(`${clientId}:${clock}`);
+      }
+    }
+    return pairs.size;
   }
 
   serialize(): SerializedPending {

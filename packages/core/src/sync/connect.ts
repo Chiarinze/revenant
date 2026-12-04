@@ -154,6 +154,22 @@ export function parseConfirmReply(message: string): Map<number, number> | null {
 // Connection
 // ---------------------------------------------------------------------------
 
+/** The part of `window` the connection uses to learn about network changes. */
+export interface NetworkEventTarget {
+  addEventListener(type: 'online' | 'offline', listener: () => void): void;
+  removeEventListener(type: 'online' | 'offline', listener: () => void): void;
+}
+
+/** `window` when it exists, otherwise null (Node, workers, tests). */
+function defaultNetworkEvents(): NetworkEventTarget | null {
+  // `globalThis` keeps this compiling without the DOM lib, since core is not a DOM package.
+  const win = (globalThis as { window?: Partial<NetworkEventTarget> }).window;
+  if (win === undefined || win === null) return null;
+  if (typeof win.addEventListener !== 'function') return null;
+  if (typeof win.removeEventListener !== 'function') return null;
+  return win as NetworkEventTarget;
+}
+
 export interface ConnectionOptions {
   /** Called with the server's state vector after each valid confirmation reply. */
   onConfirm(stateVector: Map<number, number>): void;
@@ -161,6 +177,12 @@ export interface ConnectionOptions {
   transport: SyncTransport;
   /** Debounce for confirmation requests. Default 300 ms. */
   confirmDebounceMs?: number;
+  /**
+   * Source of the browser `online` and `offline` events. Defaults to `window`
+   * when it exists. Pass `null` to ignore network events. Without events the
+   * status still follows the transport, only more slowly.
+   */
+  networkEvents?: NetworkEventTarget | null | undefined;
 }
 
 export interface Connection {
@@ -191,6 +213,8 @@ export function createConnection(options: ConnectionOptions): Connection {
   let status: SyncStatus = 'offline';
   let timer: ReturnType<typeof setTimeout> | null = null;
   let destroyed = false;
+  /** True between `connect()` and `disconnect()`. Network events only act while it is set. */
+  let wanted = false;
 
   const computeStatus = (): SyncStatus => {
     if (connection === 'disconnected') return 'offline';
@@ -246,6 +270,40 @@ export function createConnection(options: ConnectionOptions): Connection {
     },
   });
 
+  const goOffline = (): void => {
+    // Set our state first so the transport's own events cannot flash "syncing".
+    connection = 'disconnected';
+    synced = false;
+    clearTimer();
+    transport.disconnect();
+    update();
+  };
+
+  // The browser says the network dropped: show offline at once and close the
+  // socket instead of waiting for it to time out.
+  const onNetworkOffline = (): void => {
+    if (destroyed || !wanted) return;
+    goOffline();
+  };
+
+  // The network is back: connect now instead of waiting for the provider's
+  // backoff timer. Does nothing while a connection is already up or starting,
+  // so repeated events never open a second one.
+  const onNetworkOnline = (): void => {
+    if (destroyed || !wanted || connection !== 'disconnected') return;
+    connection = 'connecting';
+    synced = false;
+    update();
+    transport.connect();
+  };
+
+  const networkEvents =
+    options.networkEvents === undefined
+      ? defaultNetworkEvents()
+      : options.networkEvents;
+  networkEvents?.addEventListener('offline', onNetworkOffline);
+  networkEvents?.addEventListener('online', onNetworkOnline);
+
   return {
     get status() {
       return status;
@@ -257,15 +315,14 @@ export function createConnection(options: ConnectionOptions): Connection {
       };
     },
     connect() {
-      if (!destroyed) transport.connect();
+      if (destroyed) return;
+      wanted = true;
+      transport.connect();
     },
     disconnect() {
       if (destroyed) return;
-      transport.disconnect();
-      connection = 'disconnected';
-      synced = false;
-      clearTimer();
-      update();
+      wanted = false;
+      goOffline();
     },
     notifyLocalChange() {
       scheduleConfirm();
@@ -273,7 +330,10 @@ export function createConnection(options: ConnectionOptions): Connection {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      wanted = false;
       clearTimer();
+      networkEvents?.removeEventListener('offline', onNetworkOffline);
+      networkEvents?.removeEventListener('online', onNetworkOnline);
       unsubscribe();
       listeners.clear();
       transport.destroy();

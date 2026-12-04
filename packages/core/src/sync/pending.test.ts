@@ -241,7 +241,20 @@ describe('Property 2 — Pending clears exactly when confirmed', () => {
             const expected = model.has(r) ? 'local' : 'synced';
             if (tracker.statusOf('c', `r${r}`) !== expected) return false;
           }
-          if (tracker.count() !== model.size) return false;
+          // The count is the number of distinct (client, clock) pairs among
+          // the newest uncovered mark of each client on each record.
+          const newest = new Map<string, number>();
+          for (const [record, list] of model) {
+            for (const m of list) {
+              const key = `${record}/${m.client}`;
+              newest.set(key, Math.max(newest.get(key) ?? 0, m.clock));
+            }
+          }
+          const pairs = new Set<string>();
+          for (const [key, clock] of newest) {
+            pairs.add(`${key.split('/')[1]}:${clock}`);
+          }
+          if (tracker.count() !== pairs.size) return false;
         }
         return true;
       }),

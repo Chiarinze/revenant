@@ -14,6 +14,7 @@ import {
   connectToSpace,
   createConnection,
   type Connection,
+  type NetworkEventTarget,
   type SyncStatus,
   type SyncTransport,
 } from '../sync/connect.js';
@@ -111,11 +112,16 @@ export interface Space<C extends CollectionMap> {
   readonly status: SyncStatus;
 
   /**
-   * Number of records with changes the server has not confirmed.
+   * Number of pending changes the server has not confirmed: one per local
+   * transaction (see `transact`). Repeated edits of one record count once
+   * while pending.
    *
    * Requirements: 5.4
    */
   readonly pendingCount: number;
+
+  /** Runs `fn` as one change: one Yjs update, one pending count. Validate before writing, because a throw does not undo earlier writes. */
+  transact<T>(fn: () => T): T;
 
   /**
    * `'local'` while the record has changes saved only on this device,
@@ -179,6 +185,7 @@ export async function openSpace<C extends CollectionMap>({
   schema,
   sync,
   _transport,
+  _networkEvents,
 }: {
   id: string;
   schema: Schema<C>;
@@ -186,6 +193,8 @@ export async function openSpace<C extends CollectionMap>({
   sync?: SyncOptions;
   /** @internal Test-only transport override. */
   _transport?: SyncTransport;
+  /** @internal Test-only source of `online` and `offline` events (used with `_transport`). */
+  _networkEvents?: NetworkEventTarget | null;
 }): Promise<Space<C>> {
   // --- Validate id ---
   if (id.length === 0) {
@@ -338,12 +347,12 @@ export async function openSpace<C extends CollectionMap>({
   // --- Sync connection (never awaited) ---
   function handleConfirm(stateVector: Map<number, number>): void {
     if (closed) return;
-    const before = tracker.count();
-    tracker.confirm(stateVector);
+    // Records clearing changes `recordStatus` even when `pendingCount` stays the same.
+    const cleared = tracker.confirm(stateVector);
     pendingStore.confirm(stateVector).catch((err: unknown) => {
       console.warn('Revenant: could not save confirmation', err);
     });
-    if (tracker.count() !== before) {
+    if (cleared > 0) {
       stale = true;
       notifySubscribers();
     }
@@ -353,7 +362,11 @@ export async function openSpace<C extends CollectionMap>({
   if (sync !== undefined) {
     connection =
       _transport !== undefined
-        ? createConnection({ onConfirm: handleConfirm, transport: _transport })
+        ? createConnection({
+            onConfirm: handleConfirm,
+            transport: _transport,
+            networkEvents: _networkEvents,
+          })
         : connectToSpace(doc, id, sync.host, handleConfirm);
     connection.onStatusChange(() => {
       if (closed) return;
@@ -378,6 +391,12 @@ export async function openSpace<C extends CollectionMap>({
 
     get pendingCount(): number {
       return tracker.count();
+    },
+
+    transact<T>(fn: () => T): T {
+      if (closed) throw new Error('space is closed');
+      // No origin: an origin would stop the change counting as a local edit.
+      return doc.transact(fn);
     },
 
     recordStatus(collectionName: string, recordId: string): RecordSyncStatus {

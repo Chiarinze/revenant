@@ -115,7 +115,8 @@ describe('two tabs sharing one pending store', () => {
     // Restoring a tracker from the store sees both tabs' records as local.
     const restored = new PendingTracker();
     restored.restore(loaded);
-    expect(restored.count()).toBe(4);
+    // Five distinct (client, clock) pairs: 100@5, 100@7, 100@8, 200@3, 200@4.
+    expect(restored.count()).toBe(5);
   });
   it('a confirmation from one tab deletes only covered rows and keeps the rest', async () => {
     const id = freshId();
